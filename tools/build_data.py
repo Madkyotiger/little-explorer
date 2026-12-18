@@ -18,8 +18,12 @@ for o in json.load(open(here/"extras.json",encoding="utf-8")):
 import datetime
 kid=json.load(open(here/"kid.json",encoding="utf-8"))
 ids={v["id"] for v in vids}
+series=kid.get("series",{})
+requests=kid.get("requests",{})
 for v in vids:
     v["kidTitle"]=kid["kidTitles"][v["id"]]
+    if v["id"] in series: v["series"]=series[v["id"]]
+    if v["id"] in requests and requests[v["id"]]: v["request"]=requests[v["id"]]
 for pt in kid["patients"]:
     assert pt["video"] in ids, pt
 assert [pl["cat"] for pl in kid["places"]]==cats

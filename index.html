@@ -6,9 +6,13 @@
 <meta name="theme-color" content="#f7f1fb">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="探索岛">
-<meta name="description" content="小小探索岛：家长手选的儿童科普视频，小动物、恐龙、细菌、游泳、跳舞。">
+<meta name="description" content="小小探索岛：家长手选的儿童科普视频小岛，小动物、恐龙、细菌、山海经、老动画、英文、游泳、跳舞。">
 <title>小小探索岛</title>
-<link rel="preload" as="image" href="assets/island.webp">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" as="image" href="assets/island-wide.webp" media="(min-aspect-ratio: 1/1) and (min-width: 900px)">
+<link rel="preload" as="image" href="assets/island.webp" media="not all and (min-aspect-ratio: 1/1) and (min-width: 900px)">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
@@ -243,7 +247,9 @@ button.adm-row:active,a.adm-row:active{background:#e5e5ea}
 .timebar{display:flex;align-items:center;gap:8px;margin:12px 16px 0;font-size:14px;color:var(--label2)}
 .timebar .ic{color:var(--purple)}
 .rest-clock{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--purple);margin:2px 0 14px}
-.spot.small{width:24%}
+.spot.small{width:21%}
+.spot{width:30%}
+.notice{margin:-34px 14px 0}
 .island-wrap.wide{aspect-ratio:1672/941;width:min(100%,calc(78vh * 1672 / 941));margin:0 auto}
 .island-wrap.wide .spot,.island-wrap.wide .spot.small{width:19%}
 .island-wrap.wide .spot.small .spot-label{top:auto;bottom:-1%;transform:translateX(-50%)}
@@ -252,6 +258,34 @@ button.adm-row:active,a.adm-row:active{background:#e5e5ea}
 .spot.small .spot-label{bottom:auto;top:50%;transform:translate(-50%,-50%)}
 .spot.small:active .spot-label{transform:translate(-50%,-50%) scale(.94)}
 .spot.small .sparkle{right:-4%;top:-4%}
+.section-h.sub-h{margin:20px 20px 4px;font-size:18px;color:var(--label2)}
+.place-groups .tiles{padding-top:10px}
+.tile .cv img{transition:opacity .2s}
+.tile.seen .cv img{opacity:.78}
+.tile.seen .meta b{color:var(--label2)}
+.tile .badge{position:absolute;left:7px;bottom:7px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;color:var(--label2);background:rgba(255,255,255,.84);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.tile .badge.last{color:#fff;background:rgba(162,89,230,.88)}
+.tile .req-tag{position:absolute;right:7px;top:7px;display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--tint),var(--purple));box-shadow:0 2px 8px rgba(162,89,230,.28)}
+.tile .req-tag .ic{width:11px;height:11px}
+.req-banner{display:flex;align-items:center;gap:10px;margin:12px 16px 0;padding:10px 14px;border-radius:18px;background:var(--purple-15);color:var(--purple);font-size:15px;font-weight:600;line-height:1.4}
+.req-banner .ic{width:18px;height:18px}
+.grown-toggle{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 32px);margin:26px 16px 0;padding:12px 16px;border-radius:16px;background:rgba(120,120,128,.08);color:var(--label2);font-size:15px;font-weight:500}
+.grown-toggle:active{background:rgba(120,120,128,.14)}
+.grown-toggle .chev{width:14px;height:14px;color:var(--label3);transition:transform .2s}
+.grown-toggle[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.grown-sec{margin-top:8px}
+.hold-btn{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hold-btn .bar{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,59,127,.14);pointer-events:none;transition:none}
+.hold-btn.holding .bar{width:100%;transition:width 1.5s linear}
+.grown-links .cell::before{content:"";position:absolute;top:0;right:0;left:16px;border-top:.5px solid var(--sep)}
+.photos .ph img{cursor:pointer}
+.photos .ph .cap{pointer-events:none;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.lightbox-img{width:100%;max-height:58vh;object-fit:contain;border-radius:18px;background:#f2ebf8}
+.lightbox-cap{margin:12px 4px 2px;font-size:18px;font-weight:600;line-height:1.45;color:var(--label)}
+.pill.danger{background:#ff3b30;color:#fff}
+.adm-row.field .save-mini{color:var(--ab);font-size:15px;font-weight:600;padding:4px 0 4px 10px;flex:none}
+.adm-row.field input::placeholder{color:rgba(60,60,67,.35)}
+@media (min-width:601px){.sheet.wide{max-width:640px}}
 /* iPad 竖屏／横屏：放大，不再是一条手机窄栏 */
 @media (min-width:700px){
   body{font-size:19px}
@@ -269,6 +303,7 @@ button.adm-row:active,a.adm-row:active{background:#e5e5ea}
   .watch-title h1{font-size:32px}
   .pill{min-height:56px;font-size:19px}
   .sheet{max-width:560px}
+  .sheet.wide{max-width:680px}
   .sheet .lead{font-size:21px}
   .photos{grid-template-columns:repeat(4,1fr)}
 }
@@ -320,7 +355,7 @@ button.adm-row:active,a.adm-row:active{background:#e5e5ea}
       <div class="large-title"><h1 id="place-name"></h1><button type="button" class="circle tinted" id="place-say" aria-label="听一听"><svg class="ic"><use href="#i-speaker"/></svg></button></div>
       <p id="place-count"></p>
     </div>
-    <div class="tiles" id="place-tiles"></div>
+    <div id="place-tiles"></div>
     <div class="bottom-cta"><button type="button" class="pill block tinted purple" id="place-try"><svg class="ic"><use href="#i-spark"/></svg>我想试试</button></div>
   </section>
 
@@ -328,6 +363,7 @@ button.adm-row:active,a.adm-row:active{background:#e5e5ea}
     <div class="navbar"><button type="button" class="nav-back" id="watch-back"><svg class="ic"><use href="#i-back"/></svg><span></span></button></div>
     <div class="player" id="player"></div>
     <div class="waiting" id="watch-patient" hidden></div>
+    <div class="req-banner" id="watch-req" hidden></div>
     <div class="timebar" id="watch-time"></div>
     <div class="watch-title"><h1 id="watch-title"></h1><button type="button" class="circle tinted" id="watch-say" aria-label="听一听"><svg class="ic"><use href="#i-speaker"/></svg></button></div>
     <div class="actions">
@@ -337,8 +373,8 @@ button.adm-row:active,a.adm-row:active{background:#e5e5ea}
         <button type="button" class="pill tinted purple" id="watch-try"><svg class="ic"><use href="#i-spark"/></svg>我想试试</button>
       </div>
     </div>
-    <div class="grown-h">给大人看</div>
-    <div class="inset grown-sec" id="watch-grown"></div>
+    <button type="button" class="grown-toggle" id="grown-toggle" aria-expanded="false"><span>给大人看（来源与外链）</span><svg class="ic chev"><use href="#i-chev"/></svg></button>
+    <div class="inset grown-sec" id="watch-grown" hidden></div>
   </section>
 
   <section id="v-book" hidden>
@@ -384,16 +420,27 @@ button.adm-row:active,a.adm-row:active{background:#e5e5ea}
       <p class="adm-foot">正在看的视频不会半路打断。要硬性限制，用 iPad 的屏幕使用时间。</p>
       <div class="adm-gh">视频</div>
       <div class="adm-group" id="a-boards"></div>
-      <div class="adm-gh">档案备份</div>
+      <div class="adm-gh">档案备份（可选）</div>
       <div class="adm-group">
-        <div class="adm-row"><span class="l">已存到家里电脑</span><span class="v" id="s-count">…</span></div>
-        <div class="adm-row"><span class="l">上次备份</span><span class="v" id="s-last"></span></div>
-        <button type="button" class="adm-row act" id="s-now">现在备份</button>
+        <label class="adm-row field"><span class="l">地址</span><input id="s-url" placeholder="https://你的设备.ts.net（留空关闭）" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="save-mini" id="s-save">保存</button></label>
+        <div class="adm-row"><span class="l">已存到家里电脑</span><span class="v" id="s-count">未开启</span></div>
+        <div class="adm-row"><span class="l">上次备份</span><span class="v" id="s-last">未开启</span></div>
+        <button type="button" class="adm-row act" id="s-now" disabled>现在备份</button>
       </div>
       <p class="adm-foot" id="s-foot"></p>
-      <div class="adm-gh">密码</div>
-      <div class="adm-group"><button type="button" class="adm-row act" id="a-repin">修改大人密码</button></div>
-      <p class="adm-foot">时间设置和加的视频只存在这台设备上，换设备不同步。</p>
+      <div class="adm-gh">给爸爸的记录</div>
+      <div class="adm-group">
+        <div class="adm-row"><span class="l">已记录观看</span><span class="v" id="e-count">0 条</span></div>
+        <button type="button" class="adm-row act" id="e-export">导出使用摘要（JSON）</button>
+        <button type="button" class="adm-row act" id="e-copy">复制摘要 JSON</button>
+      </div>
+      <p class="adm-foot">仅含匿名统计与作品文字清单（不含密码、照片和录音文件），孩子看不到，方便爸爸复盘选片。</p>
+      <div class="adm-gh">应用与密码</div>
+      <div class="adm-group">
+        <button type="button" class="adm-row act" id="a-update">检查更新</button>
+        <button type="button" class="adm-row act" id="a-repin">修改大人密码</button>
+      </div>
+      <p class="adm-foot">时间设置、加的视频和备份地址只存在这台设备上，换设备不会自动同步回来。</p>
       <p class="adm-foot fine"><span id="g-built"></span>参考 <a href="https://github.com/limin112/bilipicks" target="_blank" rel="noopener noreferrer">BiliPicks</a>（MIT）。视频版权归各 UP 主所有。</p>
     </div>
 
@@ -405,6 +452,7 @@ button.adm-row:active,a.adm-row:active{background:#e5e5ea}
         <label class="adm-row field"><span class="l">链接</span><input id="b-url" placeholder="B 站网址或 BV 号" inputmode="url"></label>
         <label class="adm-row field"><span class="l">标题</span><input id="b-title" placeholder="孩子看到的名字" maxlength="30"></label>
         <label class="adm-row field"><span class="l">时长</span><input id="b-dur" placeholder="分钟" inputmode="numeric" maxlength="3"></label>
+        <label class="adm-row field"><span class="l">点播</span><input id="b-req" placeholder="回答孩子的问题（选填）" maxlength="30"></label>
         <button type="submit" class="adm-row act center" id="b-add">添加</button>
       </form>
       <p class="adm-foot" id="b-msg">充电专属、大会员视频在这里放不出来，先在 B 站确认能免费看。b23.tv 短链接请先在浏览器打开，再复制地址栏里的网址。时长用来在快播完时盖住 B 站的推荐。</p>
@@ -444,9 +492,24 @@ const ptImg = pt => `assets/pt-${pt.id}.webp`;
 
 // ---------- 本机记录 ----------
 const LIKE_KEY = 'picks-like-v1', VISIT_KEY = 'island-visited-v1', HELP_KEY = 'island-helped-v1';
+const WATCHED_KEY = 'island-watched-v1', EVENTS_KEY = 'island-events-v1', ARCHIVE_KEY = 'island-archive-url-v1';
 const likes = store.get(LIKE_KEY, {});
 const visited = store.get(VISIT_KEY, {});
 const helped = store.get(HELP_KEY, {});
+const watched = store.get(WATCHED_KEY, {});
+const events = store.get(EVENTS_KEY, []);
+function logEvent(ev) {
+  events.push({...ev, at: ev.at || Date.now()});
+  if (events.length > 500) events.splice(0, events.length - 500);
+  store.set(EVENTS_KEY, events);
+}
+function archiveUrl() { return store.get(ARCHIVE_KEY, ''); }
+let syncDeb;
+function queueSync(ms = 1500) {
+  if (!archiveUrl()) return;
+  clearTimeout(syncDeb);
+  syncDeb = setTimeout(() => syncNow(), ms);
+}
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const dayIndex = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 const todaysPatient = () => DATA.patients[dayIndex() % DATA.patients.length];
@@ -456,34 +519,42 @@ const audio = new Audio();
 let sayingBtn = null, queued = null;
 // 大人后加的视频没有录好的语音，用系统朗读（tts:文字）
 const TTS = 'speechSynthesis' in window ? window.speechSynthesis : null;
+function clearSayingBtn(btn) {
+  if (!btn) return;
+  btn.classList.remove('playing');
+  if (btn.dataset && btn.dataset.audio) { btn.innerHTML = ic('play'); btn.setAttribute('aria-label', '播放'); }
+}
 function say(key, btn, then) {
   try { audio.pause(); } catch {}
   if (TTS) TTS.cancel();
-  if (sayingBtn) sayingBtn.classList.remove('playing');
+  if (sayingBtn) clearSayingBtn(sayingBtn);
   sayingBtn = btn || null; queued = then || null;
   if (key.startsWith('tts:')) {
     if (!TTS) return;
     const u = new SpeechSynthesisUtterance(key.slice(4)); u.lang = 'zh-CN'; u.rate = .9;
-    u.onend = u.onerror = () => { if (sayingBtn === btn && btn) btn.classList.remove('playing'); if (sayingBtn === btn) { sayingBtn = null; const q = queued; queued = null; if (q) q(); } };
+    u.onend = u.onerror = () => { if (sayingBtn === btn) { clearSayingBtn(btn); sayingBtn = null; const q = queued; queued = null; if (q) q(); } };
     if (btn) btn.classList.add('playing');
     TTS.speak(u); return;
   }
   audio.src = key.startsWith('blob:') ? key : `audio/${key}.mp3`;
   const p = audio.play();
-  if (btn) btn.classList.add('playing');
-  if (p && p.catch) p.catch(() => { if (btn) btn.classList.remove('playing'); });
+  if (btn) {
+    btn.classList.add('playing');
+    if (btn.dataset && btn.dataset.audio) { btn.innerHTML = ic('stop'); btn.setAttribute('aria-label', '停止'); }
+  }
+  if (p && p.catch) p.catch(() => { if (sayingBtn === btn) { clearSayingBtn(btn); sayingBtn = null; } else clearSayingBtn(btn); });
 }
 audio.addEventListener('ended', () => {
-  if (sayingBtn) sayingBtn.classList.remove('playing');
+  clearSayingBtn(sayingBtn);
   sayingBtn = null;
   const q = queued; queued = null; if (q) q();
 });
-function hush() { queued = null; try { audio.pause(); } catch {} if (TTS) TTS.cancel(); if (sayingBtn) sayingBtn.classList.remove('playing'); sayingBtn = null; }
+function hush() { queued = null; try { audio.pause(); } catch {} if (TTS) TTS.cancel(); clearSayingBtn(sayingBtn); sayingBtn = null; }
 
 let toastT;
 function toast(msg, icon = 'check') { const t = $('#toast'); t.innerHTML = `${ic(icon)}<span>${esc(msg)}</span>`; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
 
-// ---------- 探索本存储（IndexedDB，只在本机） ----------
+// ---------- 探索本存储（IndexedDB，默认只在本机；开启备份后自动同步一份到家里电脑） ----------
 let dbp;
 function db() {
   if (!dbp) dbp = new Promise((res, rej) => {
@@ -500,19 +571,46 @@ async function addWork(w) {
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
   const d = await db();
   await new Promise((res, rej) => { const tx = d.transaction('works', 'readwrite'); tx.objectStore('works').add({...rest, buf, mime: blob.type || '', at: Date.now()}); tx.oncomplete = res; tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); });
-  setTimeout(() => syncNow(), 800);
+  queueSync(800);
 }
 async function allWorks() { const d = await db(); return new Promise((res, rej) => { const r = d.transaction('works').objectStore('works').getAll(); r.onsuccess = () => res(r.result.filter(w => w.buf).map(w => ({...w, blob: new Blob([w.buf], {type: w.mime})})).reverse()); r.onerror = () => rej(r.error); }); }
 async function delWork(id) { const d = await db(); return new Promise(res => { const tx = d.transaction('works', 'readwrite'); tx.objectStore('works').delete(id); tx.oncomplete = res; }); }
 
 // ---------- 页面切换 ----------
 let current = {view: 'home'};
-let fromPatient = null, keepVoice = false;
+let fromPatient = null, keepVoice = false, lastHomeDay = '';
+function flushWatch() {
+  if (!watching) return;
+  store.set(TIME_KEY, tnow());
+  const v = watching.v, total = watching.total || 0, dur = v.duration || 0, ended = !!watching.ended;
+  if (dur && total >= Math.max(45, Math.round(dur * 0.7)) && !watched[v.id]) {
+    watched[v.id] = Date.now(); store.set(WATCHED_KEY, watched);
+  }
+  const delta = total - (watching.flushedTotal || 0);
+  const endChanged = watching.hasEvent && ended !== !!watching.flushedEnded;
+  if (!watching.hasEvent) {
+    if (total < 5 && !ended) return;
+    logEvent({t: 'watch', sid: watching.sid, vid: v.id, cat: v.category, dur, stayed: total, ended, pt: !!watching.ptId});
+    watching.hasEvent = true;
+  } else if (delta > 0 || endChanged) {
+    const existing = [...events].reverse().find(ev => ev.t === 'watch' && ev.sid === watching.sid);
+    if (existing) { existing.stayed = (existing.stayed || 0) + Math.max(0, delta); existing.ended = ended; existing.at = Date.now(); store.set(EVENTS_KEY, events); }
+    else if (delta >= 5 || (ended && !watching.flushedEnded)) logEvent({t: 'watch', sid: watching.sid, vid: v.id, cat: v.category, dur, stayed: Math.max(0, delta), ended, pt: !!watching.ptId});
+    else return;
+  } else {
+    return;
+  }
+  watching.flushedTotal = total;
+  watching.flushedEnded = ended;
+  queueSync(1500);
+}
+window.addEventListener('pagehide', () => flushWatch());
+window.addEventListener('pageshow', e => { if (e.persisted && current.view === 'watch' && watching) paintTime(); });
 function route() {
   const [view, arg] = location.hash.slice(1).split('/');
   closeModal();
   $('#player').innerHTML = ''; clearTimeout(endKill);
-  if (watching) { store.set(TIME_KEY, tnow()); watching = null; }
+  if (watching) { flushWatch(); watching = null; }
   $$('section[id^="v-"]').forEach(s => s.hidden = true);
   if (view === 'place' && placeById[arg]) { current = {view, arg}; renderPlace(arg); }
   else if (view === 'watch' && byId[arg]) { current = {view, arg}; renderWatch(arg); }
@@ -539,6 +637,7 @@ document.addEventListener('click', e => { const g = e.target.closest('[data-go]'
 const WIDE_MQ = matchMedia('(min-aspect-ratio: 1/1) and (min-width: 900px)');
 WIDE_MQ.addEventListener && WIDE_MQ.addEventListener('change', () => { if (current.view === 'home') renderHome(); });
 function renderHome() {
+  lastHomeDay = today();
   const wrap = $('#island'), wide = WIDE_MQ.matches;
   wrap.classList.toggle('wide', wide);
   const im = $('.island', wrap), want = wide ? 'assets/island-wide.webp' : 'assets/island.webp';
@@ -584,9 +683,14 @@ function openPatient() {
 }
 
 // ---------- 地点 ----------
-const tileHTML = v => `<button type="button" class="tile" data-vid="${esc(v.id)}">
-  <span class="cv"><img src="${esc(v.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">${likes[v.id] ? `<span class="heart glass">${ic('heart-f')}</span>` : ''}<span class="circle glass say-on" role="button" tabindex="0" data-say="${v.custom ? 'tts:' + esc(v.kidTitle) : 't-' + esc(v.id)}" aria-label="听标题">${ic('speaker')}</span></span>
+const tileHTML = (v, lastId) => {
+  const seen = !!watched[v.id], isLast = !!(lastId && v.id === lastId);
+  const badge = isLast ? '<span class="badge last">上次看到</span>' : (seen ? '<span class="badge">看过</span>' : '');
+  const req = v.request ? `<span class="req-tag">${ic('spark')}你点播的</span>` : '';
+  return `<button type="button" class="tile${seen && !isLast ? ' seen' : ''}" data-vid="${esc(v.id)}">
+  <span class="cv"><img src="${esc(v.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">${likes[v.id] ? `<span class="heart glass">${ic('heart-f')}</span>` : ''}${req}${badge}<span class="circle glass say-on" role="button" tabindex="0" data-say="${v.custom ? 'tts:' + esc(v.kidTitle) : 't-' + esc(v.id)}" aria-label="听标题">${ic('speaker')}</span></span>
   <span class="meta"><span class="t"><b>${esc(v.kidTitle || v.title)}</b><span>${esc(mins(v.duration))}</span></span></span></button>`;
+};
 function bindTiles(root) {
   root.onclick = e => {
     const s = e.target.closest('[data-say]');
@@ -602,8 +706,20 @@ function renderPlace(id) {
   const list = VIDS.filter(v => v.category === p.cat);
   $('#place-count').textContent = `${list.length} 个视频`;
   $('#place-say').onclick = e => say(`place-${id}`, e.currentTarget);
-  $('#place-tiles').innerHTML = list.map(tileHTML).join('');
-  bindTiles($('#place-tiles'));
+  let lastId = '', lastAt = 0;
+  if (list.length >= 4) list.forEach(v => { if ((watched[v.id] || 0) > lastAt) { lastAt = watched[v.id]; lastId = v.id; } });
+  const box = $('#place-tiles');
+  if (list.some(v => v.series)) {
+    const groups = new Map();
+    const put = (k, v) => { if (!groups.has(k)) groups.set(k, []); groups.get(k).push(v); };
+    list.forEach(v => put(v.request && v.custom ? '站长点播' : (v.custom ? '新加入' : (v.series || '其他')), v));
+    box.className = 'place-groups';
+    box.innerHTML = [...groups.entries()].map(([g, items]) => `<div class="section-h sub-h">${esc(g)}</div><div class="tiles">${items.map(v => tileHTML(v, lastId)).join('')}</div>`).join('');
+  } else {
+    box.className = '';
+    box.innerHTML = `<div class="tiles">${list.map(v => tileHTML(v, lastId)).join('')}</div>`;
+  }
+  bindTiles(box);
   $('#place-try').onclick = () => openTry(id);
 }
 
@@ -629,8 +745,8 @@ const capToday = () => (isWeekend() ? tset.weekend : tset.weekday) * 60 + (tnow(
 const GRACE = 180;
 function gate(v) {
   const s = tnow(), dur = (v && v.duration) || 0, cap = capToday();
-  if (s.restUntil) return 'rest';
   if (s.used >= cap - 60) return 'day';
+  if (s.restUntil) return 'rest';
   if (dur && s.used + dur > cap + GRACE) return 'dayshort';
   if (s.sess >= tset.session * 60 - 60) return 'restnow';
   if (s.sess > 0 && dur && s.sess + dur > tset.session * 60 + GRACE) return 'short';
@@ -652,7 +768,7 @@ function openGate(why, v) {
   } else if (why === 'day' || why === 'dayshort') {
     openModal(`${guide}<h2>${why === 'day' ? '今天的视频时间用完啦' : '今天剩下的时间不够看这个啦'}</h2><p class="lead">${why === 'day' ? '明天岛上还有新的小病人。' : `今天还剩 ${Math.max(0, Math.round((capToday() - tnow().used) / 60))} 分钟，可以挑一个短一点的。`}</p>
       <div class="stack"><button type="button" class="pill block tinted purple" id="g-try">${ic('spark')}我想试试</button><button type="button" class="pill block gray" id="g-book">看看探索本</button></div>`);
-    say(why === 'day' ? 'line-dayDone' : 'line-tooLong');
+    say(why === 'day' ? 'line-dayDone' : 'line-dayShort');
   } else if (why === 'short') {
     openModal(`${guide}<h2>这个有点长</h2><p class="lead">这一段还剩 ${Math.max(1, Math.round((tset.session * 60 - tnow().sess) / 60))} 分钟，不够看完它。挑一个短一点的，或者先休息一下吧。</p>
       <div class="stack"><button type="button" class="pill block filled" data-close>挑短一点的</button><button type="button" class="pill block gray" id="g-rest">先休息一下</button></div>`);
@@ -674,6 +790,7 @@ setInterval(() => {
   const s = tnow(); s.used += 1; s.sess += 1; s.last = Date.now();
   if (s.used % 5 === 0) store.set(TIME_KEY, s);
   watching.elapsed += 1;
+  watching.total += 1;
   if (watching.elapsed % 30 === 0) paintTime();
   if (watching.v.duration && watching.elapsed >= watching.v.duration - 2) showEnd();
 }, 1000);
@@ -681,28 +798,46 @@ setInterval(() => {
 window.addEventListener('blur', () => setTimeout(() => {
   if (watching && watching.coarseStart && document.activeElement && document.activeElement.tagName === 'IFRAME') { if (watching.elapsed < 40) watching.elapsed = 0; watching.coarseStart = false; }
 }, 0));
+function triggerHelp(pt, p) {
+  if (!pt) return;
+  helped[today()] = pt.id; store.set(HELP_KEY, helped);
+  logEvent({t: 'help', pt: pt.id, vid: pt.video});
+  queueSync(1500);
+  openRecord({title: `跟${pt.who}说一句话`, img: ptImg(pt), line: 'line-afterPatient', kind: 'reply', label: `给${pt.who}的回答`, place: p.id});
+}
 let endKill;
 function showEnd() {
   if (!watching || watching.cover) return;
-  watching.cover = true; store.set(TIME_KEY, tnow());
-  const v = watching.v, over = gate(null) !== null || tnow().sess >= tset.session * 60 - 60;
+  watching.cover = true; watching.ended = true;
+  const v = watching.v, s = tnow();
+  watched[v.id] = Date.now(); store.set(WATCHED_KEY, watched);
+  store.set(TIME_KEY, s);
+  const dayOver = s.used >= capToday() - 60;
+  const sessOver = !dayOver && s.sess >= tset.session * 60 - 60;
+  const pt = watching.ptId ? DATA.patients.find(x => x.id === watching.ptId) : null;
+  const needHelp = !!(pt && helped[today()] !== pt.id);
+  const head = dayOver ? '今天的视频时间用完啦' : (sessOver ? '这一段看完啦，眼睛休息一下' : (needHelp ? `${esc(pt.who)}在等你回话啦！` : '看完啦！'));
+  const primary = needHelp
+    ? `<button type="button" class="pill filled green" id="end-help">${ic('check')}我帮到它啦</button>`
+    : ((dayOver || sessOver) ? `<button type="button" class="pill tinted purple" id="end-try">${ic('spark')}我想试试</button>` : `<button type="button" class="pill filled" id="end-again">${ic('play')}再看一遍</button>`);
   const c = document.createElement('div'); c.className = 'endcover';
-  c.innerHTML = `<img src="assets/guide.webp" alt=""><h2>${over ? '这一段看完啦，眼睛休息一下' : '看完啦！'}</h2>
-    <div class="row">${over ? `<button type="button" class="pill tinted purple" id="end-try">${ic('spark')}我想试试</button>` : `<button type="button" class="pill filled" id="end-again">${ic('play')}再看一遍</button>`}<button type="button" class="pill gray" id="end-home">回岛上</button></div>
+  c.innerHTML = `<img src="${pt ? ptImg(pt) : 'assets/guide.webp'}" alt=""><h2>${head}</h2>
+    <div class="row">${primary}<button type="button" class="pill gray" id="end-home">回岛上</button></div>
     <button type="button" class="link" id="end-more">还没看完</button>`;
   $('#player').appendChild(c);
-  if (over) startRest();
-  say(over ? 'line-rest' : 'line-endDone');
+  if (sessOver) startRest();
+  say(dayOver ? 'line-dayDone' : (sessOver ? 'line-rest' : 'line-endDone'));
   // 20 秒没人点“还没看完”，就把播放器拿掉，免得 B 站接着放下一个
   clearTimeout(endKill); endKill = setTimeout(() => { const f = $('#player iframe'); if (f && watching && watching.cover) f.remove(); }, 20000);
+  const h = $('#end-help'); if (h) h.onclick = () => triggerHelp(pt, placeOf(v));
   const a = $('#end-again'); if (a) a.onclick = () => tryWatch(v.id);
   const t = $('#end-try'); if (t) t.onclick = () => openTry(placeOf(v).id);
   $('#end-home').onclick = () => go('');
   $('#end-more').onclick = () => {
     clearTimeout(endKill);
-    if (over) tstate.restUntil = 0;
+    if (sessOver) { tstate.restUntil = 0; store.set(TIME_KEY, tstate); }
     if (!$('#player iframe')) $('#player').prepend(makeFrame(v, `&t=${Math.max(0, v.duration - 150)}`));
-    c.remove(); watching.cover = false; watching.elapsed = Math.max(0, v.duration - 120);
+    c.remove(); watching.cover = false; watching.ended = false; watching.elapsed = Math.max(0, v.duration - 120);
   };
 }
 // 播放器里点哪儿都会用 window.open 打开 B 站。iPad/电脑用的是桌面版播放器，加 sandbox（不给 allow-popups）就弹不出去，播放不受影响；
@@ -722,11 +857,29 @@ function paintLike(v) {
   b.classList.toggle('on', on);
   b.setAttribute('aria-pressed', on);
 }
+function bindHoldReveal(btn, linksEl) {
+  if (!btn || !linksEl) return;
+  let timer = null;
+  const reveal = () => { clearTimeout(timer); timer = null; btn.hidden = true; linksEl.hidden = false; };
+  const start = () => { if (timer) return; btn.classList.add('holding'); timer = setTimeout(reveal, 1500); };
+  const cancel = () => { if (!timer) return; clearTimeout(timer); timer = null; btn.classList.remove('holding'); };
+  btn.addEventListener('pointerdown', e => { if (e.button && e.button !== 0) return; start(); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, cancel));
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+  btn.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); start(); } });
+  btn.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') cancel(); });
+}
+$('#grown-toggle').onclick = () => {
+  const btn = $('#grown-toggle'), sec = $('#watch-grown');
+  const open = sec.hidden;
+  sec.hidden = !open;
+  btn.setAttribute('aria-expanded', open);
+};
 function renderWatch(id) {
   const v = byId[id], p = placeOf(v);
   const g = gate(v);
   if (g) { setTimeout(() => { history.replaceState(null, '', '#place/' + p.id); route(); openGate(g, v); }, 0); return; }
-  watching = {v, elapsed: 0, cover: false, coarseStart: matchMedia('(pointer:coarse)').matches};
+  watching = {v, sid: 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), elapsed: 0, total: 0, cover: false, ended: false, flushedTotal: 0, flushedEnded: false, hasEvent: false, ptId: fromPatient, coarseStart: matchMedia('(pointer:coarse)').matches};
   const pt = fromPatient ? DATA.patients.find(x => x.id === fromPatient) : null;
   $('#watch-back span').textContent = pt ? '岛上' : p.name;
   $('#watch-back').onclick = () => go(pt ? '' : 'place/' + p.id);
@@ -738,32 +891,43 @@ function renderWatch(id) {
   const strip = $('#watch-patient');
   strip.hidden = !pt;
   strip.innerHTML = pt ? `<img src="${ptImg(pt)}" alt=""><p><b>${esc(pt.who)}在等你的答案</b><br>${esc(pt.say)}</p>` : '';
+  const reqEl = $('#watch-req');
+  if (v.request) {
+    const q = typeof v.request === 'string' && v.request.trim() ? `回答你的问题：${esc(v.request.trim())}` : '这是你点播的视频';
+    reqEl.innerHTML = `${ic('spark')}<span>${q}</span>`;
+    reqEl.hidden = false;
+  } else { reqEl.hidden = true; reqEl.innerHTML = ''; }
   $('#helped-btn').hidden = !pt;
-  $('#helped-btn').onclick = () => {
-    helped[today()] = pt.id; store.set(HELP_KEY, helped);
-    openRecord({title: `跟${pt.who}说一句话`, img: ptImg(pt), line: 'line-afterPatient', kind: 'reply', label: `给${pt.who}的回答`, place: p.id});
-  };
+  $('#helped-btn').onclick = () => triggerHelp(pt, p);
   paintLike(v);
   $('#like-btn').onclick = () => {
-    if (likes[v.id]) delete likes[v.id]; else { likes[v.id] = Date.now(); say('line-liked'); toast('放进探索本啦', 'heart-f'); }
-    store.set(LIKE_KEY, likes); paintLike(v);
+    if (likes[v.id]) delete likes[v.id]; else { likes[v.id] = Date.now(); say('line-liked'); toast('放进探索本啦', 'heart-f'); logEvent({t: 'like', vid: v.id}); }
+    store.set(LIKE_KEY, likes); paintLike(v); queueSync(1500);
   };
   $('#watch-try').onclick = () => openTry(p.id);
-  $('#watch-grown').innerHTML = `
+  const gBtn = $('#grown-toggle'), gSec = $('#watch-grown');
+  gSec.hidden = true; gBtn.setAttribute('aria-expanded', 'false');
+  gSec.innerHTML = `
     <div class="cell"><span class="t"><b>原标题</b><span>${esc(v.title)}</span></span></div>
-    <a class="cell" href="${esc(v.channelUrl)}" target="_blank" rel="noopener noreferrer"><span class="t"><b>${v.custom ? '来源' : 'UP 主'}</b><span>${esc(v.channel)}${v.orig ? `（原作者 ${esc(v.orig)}，转载）` : ''}</span></span><svg class="ic chev"><use href="#i-chev"/></svg></a>
+    <div class="cell"><span class="t"><b>${v.custom ? '来源' : 'UP 主'}</b><span>${esc(v.channel)}${v.orig ? `（原作者 ${esc(v.orig)}，转载）` : ''}</span></span></div>
     ${v.reason ? `<div class="cell"><span class="t"><b>为什么选它</b><span>${esc(v.reason)}</span></span></div>` : ''}
     ${v.caution ? `<div class="cell"><span class="t"><b class="caution">家长提示</b><span>${esc(v.caution)}</span></span></div>` : ''}
-    <a class="cell" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer"><span class="t"><b>去 B 站看高清</b><span>会进 B 站的推荐，孩子自己用时不建议点</span></span><svg class="ic chev"><use href="#i-chev"/></svg></a>`;
+    <button type="button" class="cell hold-btn" id="grown-hold"><span class="bar"></span><span class="t"><b>查看 B 站外链</b><span>长按 1.5 秒显示（防止孩子误点跳出）</span></span></button>
+    <div class="grown-links" id="grown-links" hidden>
+      <a class="cell" href="${esc(v.channelUrl)}" target="_blank" rel="noopener noreferrer"><span class="t"><b>打开 ${v.custom ? '来源' : 'UP 主'}主页</b><span>会离开小小探索岛</span></span><svg class="ic chev"><use href="#i-chev"/></svg></a>
+      <a class="cell" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer"><span class="t"><b>去 B 站看高清</b><span>会进 B 站的推荐，孩子自己用时不建议点</span></span><svg class="ic chev"><use href="#i-chev"/></svg></a>
+    </div>`;
+  bindHoldReveal($('#grown-hold'), $('#grown-links'));
 }
 
 // ---------- 弹层 ----------
-function openModal(html) { $('#sheet').innerHTML = html; $('#modal').hidden = false; }
-function closeModal() { stopRec(true); $('#modal').hidden = true; $('#sheet').innerHTML = ''; }
+function openModal(html, wide = false) { const s = $('#sheet'); s.classList.toggle('wide', !!wide); s.innerHTML = html; $('#modal').hidden = false; }
+function closeModal() { stopRec(true); $('#modal').hidden = true; const s = $('#sheet'); s.classList.remove('wide'); s.innerHTML = ''; }
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) { hush(); closeModal(); } });
 
 function openTry(placeId) {
   const cards = DATA.tries[placeId]; let i = Math.floor(Math.random() * cards.length);
+  logEvent({t: 'try', place: placeId, done: false});
   const paint = () => {
     openModal(`<div class="grabber"></div>
       <button type="button" class="circle gray sm x" data-close aria-label="关上">${ic('x')}</button>
@@ -792,6 +956,7 @@ $('#photo-input').addEventListener('change', async e => {
   try {
     const blob = await shrink(file, 1280);
     await addWork({type: 'photo', blob, ...photoCtx});
+    logEvent({t: 'try', place: photoCtx.place || '', done: true});
     closeModal(); toast('放进探索本啦');
   } catch (err) { toast('没存上，再试一次', 'x'); }
   photoCtx = null;
@@ -813,14 +978,16 @@ function shrink(file, max) {
 // 录音
 let rec = null, recChunks = [], recTimer = null, recStart = 0, recCtx = null, recStream = null;
 const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+function resetRecBtn() { const b = $('#rec-btn'); if (b) { b.classList.remove('on'); b.innerHTML = ic('mic'); } }
 function openRecord(ctx) {
   recCtx = ctx;
+  const note = archiveUrl() ? '会存进探索本，并自动备份一份到家里电脑。' : '录音只存在这台设备上。';
   openModal(`<div class="grabber"></div>
     <button type="button" class="circle gray sm x" data-close aria-label="关上">${ic('x')}</button>
     ${ctx.img ? `<img class="hero-pt" src="${ctx.img}" alt="" style="width:110px;height:110px">` : ''}
     <h2>${esc(ctx.title)}</h2>
-    ${canRecord ? `<button type="button" class="rec" id="rec-btn" aria-label="录音">${ic('mic')}</button><div class="rec-time" id="rec-time">点一下开始说，说完再点一下</div>` : `<p class="lead">这台设备不能录音，可以直接说给爸爸妈妈听哦。</p>`}
-    <p class="note">录音只存在这台设备上。</p>`);
+    ${canRecord ? `<button type="button" class="rec" id="rec-btn" aria-label="录音">${ic('mic')}</button><div class="rec-time" id="rec-time">点一下开始说，最多 1 分钟，说完再点一下</div>` : `<p class="lead">这台设备不能录音，可以直接说给爸爸妈妈听哦。</p>`}
+    <p class="note">${note}</p>`);
   say(ctx.line);
   if (canRecord) $('#rec-btn').onclick = () => rec ? stopRec(false) : startRec();
 }
@@ -832,8 +999,10 @@ async function startRec() {
   const r = new MediaRecorder(recStream, type ? {mimeType: type} : undefined); rec = r; recChunks = [];
   r.ondataavailable = e => { if (e.data && e.data.size) recChunks.push(e.data); };
   r.onstop = async () => {
+    clearInterval(recTimer);
     if (recStream) recStream.getTracks().forEach(t => t.stop());
     recStream = null; rec = null;
+    resetRecBtn();
     if (r._discard) return;
     const blob = new Blob(recChunks, {type: r.mimeType || 'audio/webm'});
     if (blob.size < 800) { const t = $('#rec-time'); if (t) t.textContent = '好像没录到，再试一次'; return; }
@@ -843,21 +1012,51 @@ async function startRec() {
     if (current.view === 'book') renderBook();
   };
   r.start(); recStart = Date.now();
-  const b = $('#rec-btn'); b.classList.add('on'); b.innerHTML = ic('stop');
-  recTimer = setInterval(() => { const s = Math.floor((Date.now() - recStart) / 1000); const t = $('#rec-time'); if (t) t.textContent = `正在录 0:${String(s).padStart(2, '0')}　说完点一下`; if (s >= 60) stopRec(false); }, 300);
+  const b = $('#rec-btn'); if (b) { b.classList.add('on'); b.innerHTML = ic('stop'); }
+  recTimer = setInterval(() => { const s = Math.floor((Date.now() - recStart) / 1000); const t = $('#rec-time'); if (t) t.textContent = `正在录 0:${String(Math.min(60, s)).padStart(2, '0')} / 1:00　说完点一下`; if (s >= 60) stopRec(false); }, 300);
 }
 function stopRec(discard) {
   clearInterval(recTimer);
   if (rec && rec.state !== 'inactive') { rec._discard = discard; rec.stop(); }
-  else if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; }
+  else {
+    if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; }
+    resetRecBtn();
+  }
 }
 
 // ---------- 探索本 ----------
 const fmtDate = t => { const d = new Date(t); return `${d.getMonth() + 1}月${d.getDate()}日`; };
-let blobUrls = [];
+let blobUrls = [], bookPhotosMap = new Map();
+function openPhotoLightbox(id) {
+  const item = bookPhotosMap.get(String(id));
+  if (!item) return;
+  openModal(`<div class="grabber"></div>
+    <button type="button" class="circle gray sm x" data-close aria-label="关上">${ic('x')}</button>
+    <img class="lightbox-img" src="${item.url}" alt="">
+    ${item.label ? `<p class="lightbox-cap">${esc(item.label)}</p>` : ''}
+    <p class="note">${fmtDate(item.at)}${item.placeName ? ` · ${esc(item.placeName)}` : ''}</p>`, true);
+}
+function openConfirmDelete(id, kind) {
+  const label = kind === 'photo' ? '这张照片' : '这段录音';
+  openModal(`<div class="grabber"></div>
+    <button type="button" class="circle gray sm x" data-close aria-label="关上">${ic('x')}</button>
+    <h2>要拿走${label}吗？</h2>
+    <p class="lead">拿走后在这台设备的探索本里就看不到它了。${archiveUrl() ? '（家里电脑已经备份的那份不会被删掉。）' : ''}</p>
+    <div class="row">
+      <button type="button" class="pill gray" data-close>先留着</button>
+      <button type="button" class="pill danger" id="del-ok">拿走</button>
+    </div>`);
+  $('#del-ok').onclick = async () => {
+    closeModal(); hush();
+    await delWork(+id);
+    toast('已经拿走啦');
+    renderBook();
+  };
+}
 async function renderBook() {
   $('#book-say').onclick = e => say('line-chest', e.currentTarget);
   blobUrls.forEach(u => URL.revokeObjectURL(u)); blobUrls = [];
+  bookPhotosMap = new Map();
   let works = [];
   try { works = await allWorks(); } catch {}
   const url = w => { const u = URL.createObjectURL(w.blob); blobUrls.push(u); return u; };
@@ -865,21 +1064,32 @@ async function renderBook() {
   const photos = works.filter(w => w.type === 'photo');
   const voices = works.filter(w => w.type === 'voice');
   $('#book-photos').innerHTML = photos.length
-    ? `<div class="photos">${photos.map(w => `<div class="ph"><img src="${url(w)}" alt=""><span class="cap">${fmtDate(w.at)}${placeName(w) ? ` · ${esc(placeName(w))}` : ''}</span><button type="button" class="circle del" data-del="${w.id}" aria-label="删除">${ic('x')}</button></div>`).join('')}</div>`
+    ? `<div class="photos">${photos.map(w => {
+        const u = url(w), pn = placeName(w);
+        bookPhotosMap.set(String(w.id), {...w, url: u, placeName: pn});
+        const cap = w.label ? w.label : `${fmtDate(w.at)}${pn ? ` · ${pn}` : ''}`;
+        return `<div class="ph"><img src="${u}" data-photo="${w.id}" alt=""><span class="cap">${esc(cap)}</span><button type="button" class="circle del" data-del="${w.id}" data-kind="photo" aria-label="删除">${ic('x')}</button></div>`;
+      }).join('')}</div>`
     : '<p class="empty">还空空的。去岛上点“我想试试”，做到了就拍张照放进来吧！</p>';
   const ask = `<button type="button" class="cell" id="wonder-btn"><span class="circle tinted sm">${ic('mic')}</span><span class="t"><b>我有一个问题</b><span>点一下，说给爸爸听</span></span><svg class="ic chev"><use href="#i-chev"/></svg></button>`;
-  $('#book-wonders').innerHTML = ask + voices.map(w => `<div class="cell voice-cell"><button type="button" class="circle sm play" data-audio="${url(w)}" aria-label="播放">${ic('play')}</button><span class="t"><b>${esc(w.label || '录音')}</b><span>${fmtDate(w.at)}${placeName(w) ? ` · ${esc(placeName(w))}` : ''}</span></span><button type="button" class="circle sm del" data-del="${w.id}" aria-label="删除">${ic('trash')}</button></div>`).join('');
+  $('#book-wonders').innerHTML = ask + voices.map(w => `<div class="cell voice-cell"><button type="button" class="circle sm play" data-audio="${url(w)}" aria-label="播放">${ic('play')}</button><span class="t"><b>${esc(w.label || '录音')}</b><span>${fmtDate(w.at)}${placeName(w) ? ` · ${esc(placeName(w))}` : ''}</span></span><button type="button" class="circle sm del" data-del="${w.id}" data-kind="voice" aria-label="删除">${ic('trash')}</button></div>`).join('');
   $('#wonder-btn').onclick = () => openRecord({title: '我想知道……', line: 'line-wonder', kind: 'wonder', label: '我想知道'});
   const liked = VIDS.filter(v => likes[v.id]).sort((a, b) => likes[b.id] - likes[a.id]);
-  $('#book-likes').innerHTML = liked.length ? `<div class="tiles" style="padding-top:0">${liked.map(tileHTML).join('')}</div>`
+  $('#book-likes').innerHTML = liked.length ? `<div class="tiles" style="padding-top:0">${liked.map(v => tileHTML(v)).join('')}</div>`
     : '<p class="empty">看到喜欢的视频，点“喜欢”，它就会住到这里。</p>';
   const t = $('#book-likes .tiles'); if (t) bindTiles(t);
 }
-document.addEventListener('click', async e => {
+document.addEventListener('click', e => {
   const a = e.target.closest('[data-audio]');
-  if (a) { say(a.dataset.audio, a); return; }
+  if (a) {
+    if (sayingBtn === a && !audio.paused) { hush(); return; }
+    say(a.dataset.audio, a);
+    return;
+  }
+  const ph = e.target.closest('[data-photo]');
+  if (ph) { openPhotoLightbox(ph.dataset.photo); return; }
   const d = e.target.closest('[data-del]');
-  if (d && confirm('要从探索本里删掉这一个吗？')) { await delWork(+d.dataset.del); renderBook(); }
+  if (d) { openConfirmDelete(d.dataset.del, d.dataset.kind); }
 });
 
 // ---------- 大人控制面板 ----------
@@ -921,8 +1131,8 @@ const TIME_ROWS = [['session', '每段最多看', 5, 5, 60], ['rest', '每段之
 function paintTset() {
   const s = tnow(), left = Math.max(0, capToday() - s.used);
   $('#a-used').textContent = `${Math.round(s.used / 60)} 分钟${s.bonus ? `（加过 ${Math.round(s.bonus / 60)} 分钟）` : ''}`;
-  $('#a-left').textContent = s.restUntil ? `正在休息，还剩 ${mmss((s.restUntil - Date.now()) / 1000)}` : `${Math.round(left / 60)} 分钟`;
-  $('#t-unrest').hidden = !s.restUntil;
+  $('#a-left').textContent = left <= 60 ? '今天已用完' : (s.restUntil ? `正在休息，还剩 ${mmss((s.restUntil - Date.now()) / 1000)}` : `${Math.round(left / 60)} 分钟`);
+  $('#t-unrest').hidden = !s.restUntil || left <= 60;
   $('#a-times').innerHTML = TIME_ROWS.map(([k, label]) => `<div class="adm-row"><span class="l">${label}</span><span class="num">${tset[k]} 分钟</span>
     <span class="stepper"><button type="button" data-step="${k}" data-d="-1" aria-label="减少">${ic('minus')}</button><button type="button" data-step="${k}" data-d="1" aria-label="增加">${ic('plus')}</button></span></div>`).join('');
 }
@@ -930,7 +1140,7 @@ $('#a-times').onclick = e => {
   const b = e.target.closest('[data-step]'); if (!b) return;
   const [k, , step, lo, hi] = TIME_ROWS.find(r => r[0] === b.dataset.step);
   tset[k] = Math.min(hi, Math.max(lo, tset[k] + step * +b.dataset.d));
-  store.set(TSET_KEY, tset); paintTset();
+  store.set(TSET_KEY, tset); paintTset(); queueSync(1500);
 };
 $('#t-bonus').onclick = () => { const s = tnow(); s.bonus = (s.bonus || 0) + 900; s.restUntil = 0; s.sess = 0; store.set(TIME_KEY, s); paintTset(); toast('今天多了 15 分钟'); };
 $('#t-unrest').onclick = () => { const s = tnow(); s.restUntil = 0; s.sess = 0; store.set(TIME_KEY, s); paintTset(); toast('休息结束'); };
@@ -943,17 +1153,19 @@ function renderGrownup(arg) {
   window.scrollTo(0, 0);
   if (p) return renderBoard(p);
   paintTset(); paintSync();
+  const wCnt = events.filter(ev => ev.t === 'watch').length;
+  $('#e-count').textContent = `${wCnt} 次`;
   $('#a-boards').innerHTML = PLACES.map(pl => {
     const all = VIDS.filter(v => v.category === pl.cat), mine = all.filter(v => v.custom).length;
     return `<button type="button" class="adm-row" data-go="grownup/${pl.id}"><span class="l">${esc(pl.name)}${mine ? `<small>我加了 ${mine} 个</small>` : ''}</span><span class="v">${all.length}</span><svg class="ic chev"><use href="#i-chev"/></svg></button>`;
   }).join('');
-  $('#g-built').textContent = DATA.built ? `内置清单 ${DATA.built} · ` : '';
+  $('#g-built').textContent = DATA.built ? `内置清单 ${DATA.built}（${DATA.videos.filter(v => !v.dead).length} 条）· ` : '';
 }
 function renderBoard(p) {
   $('#b-name').textContent = p.name;
   $('#b-add').textContent = `添加到“${p.name}”`;
   const all = VIDS.filter(v => v.category === p.cat), mine = all.filter(v => v.custom), built = all.filter(v => !v.custom);
-  $('#b-mine').innerHTML = mine.length ? `<div class="adm-gh">我加的</div><div class="adm-group">${mine.map(v => `<div class="adm-row"><a class="l" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none">${esc(v.kidTitle)}<small>${esc(v.ep ? 'ep' + v.ep : v.bvid + (v.page > 1 ? ' 第' + v.page + 'P' : ''))} · ${esc(mins(v.duration))}</small></a><button type="button" class="trash" data-del-vid="${esc(v.id)}" aria-label="删除">${ic('trash')}</button></div>`).join('')}</div>` : '';
+  $('#b-mine').innerHTML = mine.length ? `<div class="adm-gh">我加的</div><div class="adm-group">${mine.map(v => `<div class="adm-row"><a class="l" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none">${esc(v.kidTitle)}<small>${esc(v.ep ? 'ep' + v.ep : v.bvid + (v.page > 1 ? ' 第' + v.page + 'P' : ''))} · ${esc(mins(v.duration))}${v.request ? ' · 点播：' + esc(v.request === true ? '是' : v.request) : ''}</small></a><button type="button" class="trash" data-del-vid="${esc(v.id)}" aria-label="删除">${ic('trash')}</button></div>`).join('')}</div>` : '';
   $('#b-built-h').textContent = `内置（${built.length}）`;
   $('#b-built').innerHTML = built.map(v => `<a class="adm-row" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer"><span class="l">${esc(v.kidTitle || v.title)}<small>${esc(v.channel)} · ${esc(mins(v.duration))}${v.caution ? ' · ' + esc(v.caution) : ''}</small></span><svg class="ic chev"><use href="#i-chev"/></svg></a>`).join('');
 }
@@ -981,13 +1193,16 @@ $('#b-form').onsubmit = e => {
   const L = parseLink($('#b-url').value); if (L.err) return boardMsg(L.err, 'err');
   const title = $('#b-title').value.trim(); if (!title) return boardMsg('请填一个孩子看得懂的标题。', 'err');
   const m = +$('#b-dur').value; if (!(m >= 1 && m <= 300)) return boardMsg('请填时长（分钟），用来在快播完时盖住 B 站推荐。', 'err');
+  const reqText = $('#b-req').value.trim();
   const key = L.ep ? 'ep' + L.ep : L.bvid + (L.page > 1 ? '-p' + L.page : '');
   const dup = VIDS.find(v => vidKey(v) === key);
   if (dup) return boardMsg(`这个视频已经在“${placeOf(dup).name}”里了。`, 'err');
   const url = L.ep ? `https://www.bilibili.com/bangumi/play/ep${L.ep}` : `https://www.bilibili.com/video/${L.bvid}${L.page > 1 ? '?p=' + L.page : ''}`;
   const v = {id: 'u-' + key, custom: true, category: p.cat, title, kidTitle: title, duration: Math.round(m * 60), url, channel: '控制面板添加', channelUrl: url, cover: `assets/place-${p.id}.webp`, added: Date.now()};
+  if (reqText) v.request = reqText;
   if (L.ep) v.ep = L.ep; else { v.bvid = L.bvid; if (L.page > 1) v.page = L.page; }
   customs.push(v); store.set(CUSTOM_KEY, customs); VIDS.unshift(v); byId[v.id] = v;
+  queueSync(1500);
   $('#b-form').reset(); renderBoard(p); boardMsg(`加好了。回岛上点开播一下，确认能放。`, 'ok');
 };
 $('#b-mine').onclick = e => {
@@ -995,57 +1210,191 @@ $('#b-mine').onclick = e => {
   const v = byId[b.dataset.delVid]; if (!v || !confirm(`删掉“${v.kidTitle}”？`)) return;
   customs = customs.filter(x => x.id !== v.id); store.set(CUSTOM_KEY, customs);
   VIDS.splice(VIDS.indexOf(v), 1); delete byId[v.id];
+  queueSync(1500);
   renderBoard(placeById[current.arg]); toast('删掉了');
 };
 
-// ---------- 档案备份：探索本的东西自动传一份到家里电脑（经个人 Tailscale，外人连不上） ----------
+// ---------- 档案备份（默认关闭；在控制面板填写个人 Tailscale 等 HTTPS 地址后开启） ----------
 // 孩子在探索本里删掉的，家里那份不删。连不上时留在 iPad 上，下次连上自动补传。
-const ARCHIVE = 'https://island-archive.tail4e3d48.ts.net';
 const DEV_KEY = 'island-device-v1', SYNC_KEY = 'island-sync-v1';
 let device = store.get(DEV_KEY, null);
 if (!device) { device = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); store.set(DEV_KEY, device); }
 const syncInfo = store.get(SYNC_KEY, {last: 0, err: '', count: 0});
 let syncing = null;
+function normArchiveUrl(raw) {
+  const t = (raw || '').trim().replace(/\/+$/, '');
+  if (!t) return {url: ''};
+  try {
+    const u = new URL(t);
+    if (u.protocol === 'https:' || (u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1'))) {
+      return {url: u.origin + u.pathname.replace(/\/+$/, '')};
+    }
+    return {err: '请填写 https:// 开头（或 localhost）的地址。'};
+  } catch { return {err: '地址格式不对，请填写完整网址（如 https://xxx.ts.net）。'}; }
+}
 async function rawWorks() { const d = await db(); return new Promise((res, rej) => { const r = d.transaction('works').objectStore('works').getAll(); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
-async function markSynced(w) { const d = await db(); await new Promise(res => { const tx = d.transaction('works', 'readwrite'); tx.objectStore('works').put({...w, synced: Date.now()}); tx.oncomplete = res; tx.onerror = res; }); }
-function afetch(path, opt = {}) {
+function isSyncedTo(w, base) {
+  return !!(w && base && w.syncedAt && typeof w.syncedAt === 'object' && Object.prototype.hasOwnProperty.call(w.syncedAt, base) && w.syncedAt[base]);
+}
+// 在同一事务内先确认条目未被删除，避免上传期间删掉的作品被 put 复活；按目标地址记录，切换备份服务器时自动补传
+async function markSynced(id, base) {
+  if (!base) return;
+  const d = await db();
+  await new Promise(res => {
+    const tx = d.transaction('works', 'readwrite'), os = tx.objectStore('works');
+    const gr = os.get(id);
+    gr.onsuccess = () => {
+      if (!gr.result) return;
+      const now = Date.now(), prevMap = gr.result.syncedAt && typeof gr.result.syncedAt === 'object' ? gr.result.syncedAt : {};
+      os.put({...gr.result, synced: now, syncedAt: {...prevMap, [base]: now}});
+    };
+    tx.oncomplete = res; tx.onerror = res;
+  });
+}
+let activeCtrl = null, syncGen = 0;
+function afetch(base, path, opt = {}) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 30000);
-  return fetch(ARCHIVE + path, {...opt, signal: c.signal, headers: {'X-Device': device, ...(opt.headers || {})}}).finally(() => clearTimeout(t));
+  activeCtrl = c;
+  return fetch(base + path, {...opt, signal: c.signal, headers: {'X-Device': device, ...(opt.headers || {})}}).finally(() => { clearTimeout(t); if (activeCtrl === c) activeCtrl = null; });
 }
 function syncNow() {
+  const base = archiveUrl();
+  if (!base) return Promise.resolve();
   if (syncing) return syncing;
+  const gen = syncGen;
+  const fresh = () => gen === syncGen && archiveUrl() === base;
   syncing = (async () => {
     try {
-      for (const w of (await rawWorks()).filter(w => w.buf && !w.synced)) {
+      for (const w of (await rawWorks()).filter(w => w.buf && !isSyncedTo(w, base))) {
+        if (!fresh()) return;
         const meta = {type: w.type, kind: w.kind || '', label: w.label || '', place: w.place || '', at: w.at, mime: w.mime || ''};
-        const r = await afetch('/api/work', {method: 'POST', headers: {'X-Id': String(w.id), 'X-Meta': encodeURIComponent(JSON.stringify(meta)), 'Content-Type': 'application/octet-stream'}, body: w.buf});
+        const r = await afetch(base, '/api/work', {method: 'POST', headers: {'X-Id': String(w.id), 'X-Meta': encodeURIComponent(JSON.stringify(meta)), 'Content-Type': 'application/octet-stream'}, body: w.buf});
         if (!r.ok) throw new Error('HTTP ' + r.status);
-        await markSynced(w);
+        await markSynced(w.id, base);
       }
-      const st = await afetch('/api/state', {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify({likes, helped, visited, customs, tset, at: Date.now()})});
+      if (!fresh()) return;
+      const st = await afetch(base, '/api/state', {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify({likes, helped, visited, watched, customs, tset, tstate: tnow(), events, at: Date.now()})});
       if (!st.ok) throw new Error('HTTP ' + st.status);
-      const p = await (await afetch('/api/ping?device=' + device)).json();
-      Object.assign(syncInfo, {last: Date.now(), err: '', count: p.count || 0});
-    } catch (e) { syncInfo.err = e.name === 'AbortError' ? 'timeout' : (e.message || 'fail'); }
-    store.set(SYNC_KEY, syncInfo); syncing = null;
-    if (current.view === 'grownup' && admOpen) paintSync();
+      if (!fresh()) return;
+      const pr = await afetch(base, '/api/ping?device=' + encodeURIComponent(device));
+      if (!pr.ok) throw new Error('HTTP ' + pr.status);
+      const p = await pr.json();
+      if (fresh()) { Object.assign(syncInfo, {last: Date.now(), err: '', count: p.count || 0}); store.set(SYNC_KEY, syncInfo); }
+    } catch (e) {
+      if (fresh()) { syncInfo.err = e.name === 'AbortError' ? 'timeout' : (e.message || 'fail'); store.set(SYNC_KEY, syncInfo); }
+    } finally {
+      syncing = null;
+      if (current.view === 'grownup' && admOpen) paintSync();
+    }
   })();
   return syncing;
 }
 const whenText = t => { if (!t) return '还没有'; const d = new Date(t), now = new Date(), hm = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; return d.toDateString() === now.toDateString() ? `今天 ${hm}` : `${d.getMonth() + 1}月${d.getDate()}日 ${hm}`; };
 async function paintSync() {
-  let pending = 0; try { pending = (await rawWorks()).filter(w => w.buf && !w.synced).length; } catch {}
+  const base = archiveUrl();
+  const inp = $('#s-url');
+  if (inp && document.activeElement !== inp) inp.value = base;
+  $('#s-now').disabled = !base;
+  const f = $('#s-foot');
+  if (!base) {
+    $('#s-count').textContent = '未开启';
+    $('#s-last').textContent = '未开启';
+    f.className = 'adm-foot';
+    f.textContent = '默认只存在这台设备，不会联网上传。如果家里配了个人 Tailscale 备份服务，填上地址并保存即可开启。';
+    return;
+  }
+  let pending = 0; try { pending = (await rawWorks()).filter(w => w.buf && !isSyncedTo(w, base)).length; } catch {}
+  if (archiveUrl() !== base) return;
   $('#s-count').textContent = `${syncInfo.count || 0} 件${pending ? `，还有 ${pending} 件没传` : ''}`;
   $('#s-last').textContent = syncing ? '正在备份…' : whenText(syncInfo.last);
-  const f = $('#s-foot');
   f.className = 'adm-foot' + (syncInfo.err ? ' err' : '');
-  f.textContent = syncInfo.err ? '连不上家里电脑：确认这台 iPad 的 Tailscale 开着、家里电脑开着。没传的先留在 iPad 上，连上后自动补传。' : '照片、录音和问题会自动传一份到家里电脑永久保存；在探索本里删掉的，家里那份不删。';
+  f.textContent = syncInfo.err ? '连不上家里电脑：确认这台 iPad 的 Tailscale 开着、家里电脑开着。没传的先留在 iPad 上，连上后自动补传。' : '照片、录音、问题和观看记录会自动传一份到家里电脑保存；在探索本里删掉的，家里那份不删。';
 }
+$('#s-save').onclick = async () => {
+  const r = normArchiveUrl($('#s-url').value);
+  if (r.err) { const f = $('#s-foot'); f.className = 'adm-foot err'; f.textContent = r.err; return; }
+  const prev = archiveUrl();
+  store.set(ARCHIVE_KEY, r.url);
+  if (r.url !== prev) {
+    syncGen++;
+    if (activeCtrl) activeCtrl.abort();
+    Object.assign(syncInfo, {last: 0, err: '', count: 0});
+    store.set(SYNC_KEY, syncInfo);
+  }
+  if (!r.url) { syncInfo.err = ''; store.set(SYNC_KEY, syncInfo); paintSync(); toast('已关闭备份'); return; }
+  toast('已保存备份地址');
+  paintSync();
+  if (syncing) await syncing;
+  if (archiveUrl() === r.url) await syncNow();
+};
+$('#s-url').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#s-save').click(); } });
 $('#s-now').onclick = async () => { const p = syncNow(); paintSync(); await p; toast(syncInfo.err ? '没连上家里电脑' : '备份好了', syncInfo.err ? 'x' : 'check'); };
+
+// ---------- 导出匿名使用摘要（给爸爸复盘选片，不含密码与照片/录音二进制） ----------
+async function buildSummary() {
+  const base = archiveUrl();
+  let worksMeta = [];
+  try { worksMeta = (await rawWorks()).map(w => ({id: w.id, type: w.type, kind: w.kind || '', place: w.place || '', label: w.label || '', at: w.at, synced: !!(base ? isSyncedTo(w, base) : (w.synced || (w.syncedAt && Object.keys(w.syncedAt).length)))})); } catch {}
+  const byPlace = {}, byVideoMap = {};
+  events.filter(ev => ev.t === 'watch').forEach(ev => {
+    const cat = ev.cat || (byId[ev.vid] && byId[ev.vid].category) || '未知';
+    const pl = byPlace[cat] || (byPlace[cat] = {count: 0, stayedSec: 0, endedCount: 0});
+    pl.count++; pl.stayedSec += ev.stayed || 0; if (ev.ended) pl.endedCount++;
+    const vm = byVideoMap[ev.vid] || (byVideoMap[ev.vid] = {id: ev.vid, title: (byId[ev.vid] && (byId[ev.vid].kidTitle || byId[ev.vid].title)) || ev.vid, category: cat, count: 0, stayedSec: 0, endedCount: 0, liked: !!likes[ev.vid]});
+    vm.count++; vm.stayedSec += ev.stayed || 0; if (ev.ended) vm.endedCount++;
+  });
+  Object.values(byPlace).forEach(x => { x.stayedMin = Math.round(x.stayedSec / 6) / 10; delete x.stayedSec; });
+  const byVideo = Object.values(byVideoMap).map(({stayedSec, ...x}) => ({...x, stayedMin: Math.round(stayedSec / 6) / 10})).sort((a, b) => b.count - a.count || b.stayedMin - a.stayedMin);
+  return {device, exportedAt: new Date().toISOString(), built: DATA.built || '', totalVideos: VIDS.length, tset, tstate: tnow(), summary: {byPlace, byVideo}, likes, watched, helped, visited, customs, worksMeta, events};
+}
+$('#e-export').onclick = async () => {
+  const txt = JSON.stringify(await buildSummary(), null, 2);
+  const blob = new Blob([txt], {type: 'application/json;charset=utf-8'});
+  const u = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = u; a.download = `island-summary-${today()}.json`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 2000);
+  toast('已导出使用摘要');
+};
+$('#e-copy').onclick = async () => {
+  const txt = JSON.stringify(await buildSummary(), null, 2);
+  try {
+    await navigator.clipboard.writeText(txt);
+    toast('已复制 JSON');
+  } catch {
+    const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand && document.execCommand('copy'); ta.remove();
+    toast(ok ? '已复制 JSON' : '复制失败，请点导出', ok ? 'check' : 'x');
+  }
+};
+
+// ---------- 检查更新（Service Worker） ----------
+$('#a-update').onclick = async () => {
+  if (!('serviceWorker' in navigator)) { location.reload(); return; }
+  const btn = $('#a-update'); btn.disabled = true; btn.textContent = '正在检查…';
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) { toast('正在刷新…'); location.reload(); return; }
+    await reg.update();
+    if (reg.waiting || reg.installing) {
+      toast('发现新版本，正在更新…');
+      const w = reg.waiting || reg.installing;
+      w.addEventListener('statechange', () => { if (w.state === 'activated') location.reload(); });
+      setTimeout(() => location.reload(), 6000);
+    } else {
+      toast('已经是最新版本');
+    }
+  } catch { toast('检查失败，请先确认已联网', 'x'); }
+  btn.disabled = false; btn.textContent = '检查更新';
+};
+
 setTimeout(() => syncNow(), 4000);
 setInterval(() => syncNow(), 10 * 60e3);
 window.addEventListener('online', () => syncNow());
-document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  if (current.view === 'home' && lastHomeDay && lastHomeDay !== today()) renderHome();
+  syncNow();
+});
 
 // 在这台设备上存一份（sw.js）：之后打开直接从本机读，网页更新时只下载变了的文件
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

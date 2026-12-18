@@ -1,0 +1,52 @@
+name: Weekly video health check
+
+on:
+  schedule:
+    # Every Sunday at 02:00 UTC (10:00 Asia/Shanghai)
+    - cron: '0 2 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run read-only Bilibili check
+        id: check
+        continue-on-error: true
+        run: |
+          python3 update.py --check --fail-on-issue | tee report.txt
+      - name: Open or update issue on issues
+        if: steps.check.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TITLE="视频巡检发现失效或付费变更"
+          BODY="$(cat <<'EOF'
+          自动巡检（`python3 update.py --check --fail-on-issue`）发现以下需要人工复核的视频：
+
+          ```text
+          EOF
+          cat report.txt
+          cat <<'EOF'
+          ```
+
+          > **提示**：GitHub Actions 运行在海外节点，奥运等版权视频有时会对海外 IP 返回 `-404`，请先在国内网络确认是否真的下架。
+          > 复核后修改 `tools/picks.json` / `tools/extras.json` 与 `tools/kid.json`，重新运行 `build_data.py`、`make_audio.py` 和 `build_sw.py`（提交钩子会自动跑）。
+          EOF
+          )"
+          EXISTING="$(gh issue list --state open --search "in:title $TITLE" --json number --jq '.[0].number // empty')"
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body "$BODY"
+          else
+            gh issue create --title "$TITLE" --body "$BODY"
+          fi
