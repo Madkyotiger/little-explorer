@@ -580,19 +580,32 @@ async function delWork(id) { const d = await db(); return new Promise(res => { c
 let current = {view: 'home'};
 let fromPatient = null, keepVoice = false, lastHomeDay = '';
 function flushWatch() {
-  if (!watching || watching.flushed) return;
-  watching.flushed = true;
+  if (!watching) return;
   store.set(TIME_KEY, tnow());
-  const v = watching.v, stayed = watching.elapsed || 0, dur = v.duration || 0;
-  if (dur && stayed >= Math.max(45, Math.round(dur * 0.7)) && !watched[v.id]) {
+  const v = watching.v, total = watching.total || 0, dur = v.duration || 0, ended = !!watching.ended;
+  if (dur && total >= Math.max(45, Math.round(dur * 0.7)) && !watched[v.id]) {
     watched[v.id] = Date.now(); store.set(WATCHED_KEY, watched);
   }
-  if (stayed >= 5 || watching.ended) {
-    logEvent({t: 'watch', vid: v.id, cat: v.category, dur, stayed, ended: !!watching.ended, pt: !!watching.ptId});
-    queueSync(1500);
+  const delta = total - (watching.flushedTotal || 0);
+  const endChanged = watching.hasEvent && ended !== !!watching.flushedEnded;
+  if (!watching.hasEvent) {
+    if (total < 5 && !ended) return;
+    logEvent({t: 'watch', sid: watching.sid, vid: v.id, cat: v.category, dur, stayed: total, ended, pt: !!watching.ptId});
+    watching.hasEvent = true;
+  } else if (delta > 0 || endChanged) {
+    const existing = [...events].reverse().find(ev => ev.t === 'watch' && ev.sid === watching.sid);
+    if (existing) { existing.stayed = total; existing.ended = ended; existing.at = Date.now(); store.set(EVENTS_KEY, events); }
+    else if (delta >= 5 || (ended && !watching.flushedEnded)) logEvent({t: 'watch', sid: watching.sid, vid: v.id, cat: v.category, dur, stayed: Math.max(0, delta), ended, pt: !!watching.ptId});
+    else return;
+  } else {
+    return;
   }
+  watching.flushedTotal = total;
+  watching.flushedEnded = ended;
+  queueSync(1500);
 }
 window.addEventListener('pagehide', () => flushWatch());
+window.addEventListener('pageshow', e => { if (e.persisted && current.view === 'watch' && watching) paintTime(); });
 function route() {
   const [view, arg] = location.hash.slice(1).split('/');
   closeModal();
@@ -777,6 +790,7 @@ setInterval(() => {
   const s = tnow(); s.used += 1; s.sess += 1; s.last = Date.now();
   if (s.used % 5 === 0) store.set(TIME_KEY, s);
   watching.elapsed += 1;
+  watching.total += 1;
   if (watching.elapsed % 30 === 0) paintTime();
   if (watching.v.duration && watching.elapsed >= watching.v.duration - 2) showEnd();
 }, 1000);
@@ -865,7 +879,7 @@ function renderWatch(id) {
   const v = byId[id], p = placeOf(v);
   const g = gate(v);
   if (g) { setTimeout(() => { history.replaceState(null, '', '#place/' + p.id); route(); openGate(g, v); }, 0); return; }
-  watching = {v, elapsed: 0, cover: false, ended: false, flushed: false, ptId: fromPatient, coarseStart: matchMedia('(pointer:coarse)').matches};
+  watching = {v, sid: 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), elapsed: 0, total: 0, cover: false, ended: false, flushedTotal: 0, flushedEnded: false, hasEvent: false, ptId: fromPatient, coarseStart: matchMedia('(pointer:coarse)').matches};
   const pt = fromPatient ? DATA.patients.find(x => x.id === fromPatient) : null;
   $('#watch-back span').textContent = pt ? '岛上' : p.name;
   $('#watch-back').onclick = () => go(pt ? '' : 'place/' + p.id);
@@ -1219,41 +1233,59 @@ function normArchiveUrl(raw) {
   } catch { return {err: '地址格式不对，请填写完整网址（如 https://xxx.ts.net）。'}; }
 }
 async function rawWorks() { const d = await db(); return new Promise((res, rej) => { const r = d.transaction('works').objectStore('works').getAll(); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
-// 在同一事务内先确认条目未被删除，避免上传期间删掉的作品被 put 复活
-async function markSynced(id) {
+function isSyncedTo(w, base) {
+  return !!(w && base && w.syncedAt && typeof w.syncedAt === 'object' && Object.prototype.hasOwnProperty.call(w.syncedAt, base) && w.syncedAt[base]);
+}
+// 在同一事务内先确认条目未被删除，避免上传期间删掉的作品被 put 复活；按目标地址记录，切换备份服务器时自动补传
+async function markSynced(id, base) {
+  if (!base) return;
   const d = await db();
   await new Promise(res => {
     const tx = d.transaction('works', 'readwrite'), os = tx.objectStore('works');
     const gr = os.get(id);
-    gr.onsuccess = () => { if (gr.result) os.put({...gr.result, synced: Date.now()}); };
+    gr.onsuccess = () => {
+      if (!gr.result) return;
+      const now = Date.now(), prevMap = gr.result.syncedAt && typeof gr.result.syncedAt === 'object' ? gr.result.syncedAt : {};
+      os.put({...gr.result, synced: now, syncedAt: {...prevMap, [base]: now}});
+    };
     tx.oncomplete = res; tx.onerror = res;
   });
 }
+let activeCtrl = null, syncGen = 0;
 function afetch(base, path, opt = {}) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 30000);
-  return fetch(base + path, {...opt, signal: c.signal, headers: {'X-Device': device, ...(opt.headers || {})}}).finally(() => clearTimeout(t));
+  activeCtrl = c;
+  return fetch(base + path, {...opt, signal: c.signal, headers: {'X-Device': device, ...(opt.headers || {})}}).finally(() => { clearTimeout(t); if (activeCtrl === c) activeCtrl = null; });
 }
 function syncNow() {
   const base = archiveUrl();
   if (!base) return Promise.resolve();
   if (syncing) return syncing;
+  const gen = syncGen;
+  const fresh = () => gen === syncGen && archiveUrl() === base;
   syncing = (async () => {
     try {
-      for (const w of (await rawWorks()).filter(w => w.buf && !w.synced)) {
+      for (const w of (await rawWorks()).filter(w => w.buf && !isSyncedTo(w, base))) {
+        if (!fresh()) return;
         const meta = {type: w.type, kind: w.kind || '', label: w.label || '', place: w.place || '', at: w.at, mime: w.mime || ''};
         const r = await afetch(base, '/api/work', {method: 'POST', headers: {'X-Id': String(w.id), 'X-Meta': encodeURIComponent(JSON.stringify(meta)), 'Content-Type': 'application/octet-stream'}, body: w.buf});
         if (!r.ok) throw new Error('HTTP ' + r.status);
-        await markSynced(w.id);
+        await markSynced(w.id, base);
       }
+      if (!fresh()) return;
       const st = await afetch(base, '/api/state', {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify({likes, helped, visited, watched, customs, tset, tstate: tnow(), events, at: Date.now()})});
       if (!st.ok) throw new Error('HTTP ' + st.status);
+      if (!fresh()) return;
       const pr = await afetch(base, '/api/ping?device=' + encodeURIComponent(device));
       if (!pr.ok) throw new Error('HTTP ' + pr.status);
       const p = await pr.json();
-      Object.assign(syncInfo, {last: Date.now(), err: '', count: p.count || 0});
-    } catch (e) { syncInfo.err = e.name === 'AbortError' ? 'timeout' : (e.message || 'fail'); }
-    store.set(SYNC_KEY, syncInfo); syncing = null;
-    if (current.view === 'grownup' && admOpen) paintSync();
+      if (fresh()) { Object.assign(syncInfo, {last: Date.now(), err: '', count: p.count || 0}); store.set(SYNC_KEY, syncInfo); }
+    } catch (e) {
+      if (fresh()) { syncInfo.err = e.name === 'AbortError' ? 'timeout' : (e.message || 'fail'); store.set(SYNC_KEY, syncInfo); }
+    } finally {
+      syncing = null;
+      if (current.view === 'grownup' && admOpen) paintSync();
+    }
   })();
   return syncing;
 }
@@ -1271,7 +1303,8 @@ async function paintSync() {
     f.textContent = '默认只存在这台设备，不会联网上传。如果家里配了个人 Tailscale 备份服务，填上地址并保存即可开启。';
     return;
   }
-  let pending = 0; try { pending = (await rawWorks()).filter(w => w.buf && !w.synced).length; } catch {}
+  let pending = 0; try { pending = (await rawWorks()).filter(w => w.buf && !isSyncedTo(w, base)).length; } catch {}
+  if (archiveUrl() !== base) return;
   $('#s-count').textContent = `${syncInfo.count || 0} 件${pending ? `，还有 ${pending} 件没传` : ''}`;
   $('#s-last').textContent = syncing ? '正在备份…' : whenText(syncInfo.last);
   f.className = 'adm-foot' + (syncInfo.err ? ' err' : '');
@@ -1280,19 +1313,28 @@ async function paintSync() {
 $('#s-save').onclick = async () => {
   const r = normArchiveUrl($('#s-url').value);
   if (r.err) { const f = $('#s-foot'); f.className = 'adm-foot err'; f.textContent = r.err; return; }
+  const prev = archiveUrl();
   store.set(ARCHIVE_KEY, r.url);
-  if (!r.url) { Object.assign(syncInfo, {err: ''}); store.set(SYNC_KEY, syncInfo); paintSync(); toast('已关闭备份'); return; }
+  if (r.url !== prev) {
+    syncGen++;
+    if (activeCtrl) activeCtrl.abort();
+    Object.assign(syncInfo, {last: 0, err: '', count: 0});
+    store.set(SYNC_KEY, syncInfo);
+  }
+  if (!r.url) { syncInfo.err = ''; store.set(SYNC_KEY, syncInfo); paintSync(); toast('已关闭备份'); return; }
   toast('已保存备份地址');
   paintSync();
-  await syncNow();
+  if (syncing) await syncing;
+  if (archiveUrl() === r.url) await syncNow();
 };
 $('#s-url').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#s-save').click(); } });
 $('#s-now').onclick = async () => { const p = syncNow(); paintSync(); await p; toast(syncInfo.err ? '没连上家里电脑' : '备份好了', syncInfo.err ? 'x' : 'check'); };
 
 // ---------- 导出匿名使用摘要（给爸爸复盘选片，不含密码与照片/录音二进制） ----------
 async function buildSummary() {
+  const base = archiveUrl();
   let worksMeta = [];
-  try { worksMeta = (await rawWorks()).map(({id, type, kind, place, label, at, synced}) => ({id, type, kind: kind || '', place: place || '', label: label || '', at, synced: !!synced})); } catch {}
+  try { worksMeta = (await rawWorks()).map(w => ({id: w.id, type: w.type, kind: w.kind || '', place: w.place || '', label: w.label || '', at: w.at, synced: !!(base ? isSyncedTo(w, base) : (w.synced || (w.syncedAt && Object.keys(w.syncedAt).length)))})); } catch {}
   const byPlace = {}, byVideoMap = {};
   events.filter(ev => ev.t === 'watch').forEach(ev => {
     const cat = ev.cat || (byId[ev.vid] && byId[ev.vid].category) || '未知';
