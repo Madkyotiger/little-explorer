@@ -1,0 +1,9 @@
+{
+  "install": "set -euo pipefail; python3 -c 'import edge_tts' 2>/dev/null || { python3 -m pip install --no-input --disable-pip-version-check edge-tts && { command -v pyenv >/dev/null 2>&1 && pyenv rehash || true; }; }; if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then hook=\"$(git rev-parse --git-path hooks/pre-commit)\"; mkdir -p \"$(dirname \"$hook\")\"; if [ ! -e \"$hook\" ]; then printf '%s\\n' '#!/bin/sh' 'set -eu' 'if [ -n \"$(git diff --cached --name-only -- index.html data.js assets audio)\" ]; then' '  python3 tools/build_sw.py' '  git add sw.js' 'fi' > \"$hook\" && chmod +x \"$hook\"; elif ! grep -q 'build_sw\\.py' \"$hook\"; then echo \"WARN: $hook already exists without build_sw.py; skipping.\" >&2; fi; fi",
+  "terminals": [
+    {
+      "name": "Preview",
+      "command": "python3 -m http.server 8000"
+    }
+  ]
+}
