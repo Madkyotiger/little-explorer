@@ -11,7 +11,7 @@ items = {}
 for v in DATA["videos"]: items[f"t-{v['id']}"] = v["kidTitle"]
 for p in DATA["patients"]: items[f"p-{p['id']}"] = p["say"]
 for pl in DATA["places"]:
-    items[f"place-{pl['id']}"] = pl["hello"]; items[f"name-{pl['id']}"] = pl["name"]
+    items[f"place-{pl['id']}"] = pl["hello"]
     for i, t in enumerate(DATA["tries"][pl["id"]]): items[f"try-{pl['id']}-{i}"] = t
 for k, t in DATA["lines"].items(): items[f"line-{k}"] = t
 man_p = AUD / "manifest.json"

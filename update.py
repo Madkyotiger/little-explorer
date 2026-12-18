@@ -88,6 +88,19 @@ def view(bvid):
     return j.get("code", -1), j.get("data") or {}
 
 
+def ep_playurl(ep_id):
+    """返回 (code, message, result)。"""
+    raw = fetch(f"https://api.bilibili.com/pgc/player/web/playurl?ep_id={urllib.parse.quote(str(ep_id))}&fnval=16")
+    time.sleep(PAUSE)
+    j = json.loads(raw)
+    return j.get("code", -1), j.get("message", ""), j.get("result") or {}
+
+
+def is_paid(d):
+    rights = d.get("rights") or {}
+    return bool(rights.get("pay") or rights.get("arc_pay") or rights.get("ugc_pay") or d.get("is_upower_exclusive"))
+
+
 def cover_url(pic):
     if not pic:
         return ""
@@ -131,39 +144,88 @@ def parse_stats(stats):
 
 def refresh_videos(data, report):
     vids = data["videos"]
+    bv_cache = {}
+    reported_bv_dead = set()
+    reported_bv_pay = set()
+    reported_bv_renamed = set()
     for i, v in enumerate(vids, 1):
-        bv = v["id"]
-        print(f"\r  视频 {i}/{len(vids)} {bv}", end="", flush=True)
-        try:
-            code, d = view(bv)
-        except RuntimeError as e:
-            report["warn"].append(f"{bv} {e}")
+        vid = v["id"]
+        label = v.get("kidTitle") or v["title"]
+        if sys.stdout.isatty():
+            print(f"\r  视频 {i}/{len(vids)} {vid}          ", end="", flush=True)
+        if v.get("ep"):
+            ep = v["ep"]
+            try:
+                code, msg, res = ep_playurl(ep)
+            except RuntimeError as e:
+                report["warn"].append(f"ep{ep}《{label}》{e}")
+                continue
+            if code != 0:
+                if not v.get("dead"):
+                    report["dead"].append(f"ep{ep}《{label}》：{ERRORS.get(code, msg or f'错误码 {code}')}")
+                v["dead"] = True
+                continue
+            if res.get("is_preview"):
+                report["pay"].append(f"ep{ep}《{label}》：番剧试看集（可能需要大会员）")
+            if v.pop("dead", None):
+                report["revived"].append(f"ep{ep}《{label}》")
             continue
+
+        bv = v.get("bvid") or vid
+        is_multip = bool(v.get("bvid")) or "-p" in vid
+        if bv not in bv_cache:
+            try:
+                bv_cache[bv] = (None, view(bv))
+            except RuntimeError as e:
+                bv_cache[bv] = (e, None)
+        err, res = bv_cache[bv]
+        if err is not None:
+            if bv not in reported_bv_dead:
+                report["warn"].append(f"{bv} {err}")
+                reported_bv_dead.add(bv)
+            continue
+        code, d = res
         if code != 0:
+            if not v.get("dead") and bv not in reported_bv_dead:
+                report["dead"].append(f"{bv}《{label}》：{ERRORS.get(code, f'错误码 {code}')}")
+                reported_bv_dead.add(bv)
+            v["dead"] = True
+            continue
+        if is_paid(d) and bv not in reported_bv_pay:
+            report["pay"].append(f"{bv}《{label}》：变为充电专属或付费视频")
+            reported_bv_pay.add(bv)
+        page = int(v.get("page") or 1)
+        pages = d.get("pages") or []
+        if pages and not (0 < page <= len(pages)):
             if not v.get("dead"):
-                report["dead"].append(f"{bv}《{v['title']}》：{ERRORS.get(code, f'错误码 {code}')}")
+                report["dead"].append(f"{vid}《{label}》：第 {page} P 不存在（当前共 {len(pages)} P）")
             v["dead"] = True
             continue
         if v.pop("dead", None):
-            report["revived"].append(f"{bv}《{v['title']}》")
-        pic = cover_url(d.get("pic", ""))
-        if pic:
-            v["cover"] = pic
-        page = int(v.get("page") or 1)
-        pages = d.get("pages") or []
+            report["revived"].append(f"{vid}《{label}》")
+        # 保留本地逐集封面（assets/）和分 P 单独帧，不覆盖成合集统一封面
+        cur_cover = str(v.get("cover") or "")
+        if not cur_cover.startswith("assets/") and (not is_multip or not cur_cover):
+            pic = cover_url(d.get("pic", ""))
+            if pic:
+                v["cover"] = pic
         dur = pages[page - 1]["duration"] if 0 < page <= len(pages) else d.get("duration")
         if dur:
             v["duration"] = dur
-        if len(pages) > 1:
-            v["parts"] = len(pages)
-        else:
-            v.pop("parts", None)
+        if not is_multip:
+            if len(pages) > 1:
+                v["parts"] = len(pages)
+            else:
+                v.pop("parts", None)
         owner = (d.get("owner") or {}).get("name", "")
-        if owner and owner != v["channel"]:
+        if owner and owner != v["channel"] and bv not in reported_bv_renamed:
             report["renamed"].append(f"{bv}：页面写的是「{v['channel']}」，B 站现在是「{owner}」")
-        if d.get("title") and d["title"] != v["title"] and not v.get("titleLocked"):
-            report["retitled"].append(f"{bv}：「{v['title']}」→「{d['title']}」（没改，需要的话手动改）")
-    print()
+            reported_bv_renamed.add(bv)
+        title = (d.get("title") or "").strip()
+        if not is_multip and title and title != v["title"].strip() and not v.get("titleLocked"):
+            report["retitled"].append(f"{bv}：「{v['title']}」→「{title}」（没改，需要的话手动改）")
+    if sys.stdout.isatty():
+        print()
 
 
 def refresh_tiers(data, report):
@@ -191,7 +253,8 @@ def refresh_tiers(data, report):
 
 def print_report(report):
     labels = {
-        "dead": "失效（页面上已自动隐藏，可以换一条）",
+        "dead": "失效（页面上已自动隐藏，可以换一条；海外运行注意奥运等版权地区限制）",
+        "pay": "付费 / 充电专属 / 试看（无法免费完整播放）",
         "revived": "恢复可看",
         "renamed": "UP 主改名",
         "retitled": "标题变了",
@@ -224,7 +287,7 @@ def deploy(msg):
 
 def cmd_refresh(args):
     text, data = load()
-    report = {k: [] for k in ("dead", "revived", "renamed", "retitled", "warn")}
+    report = {k: [] for k in ("dead", "pay", "revived", "renamed", "retitled", "warn")}
     print("检查视频…")
     refresh_videos(data, report)
     if not args.skip_tiers and (data.get("tiers") or data.get("originals")):
@@ -232,13 +295,18 @@ def cmd_refresh(args):
         refresh_tiers(data, report)
     data["built"] = datetime.date.today().isoformat()
     print_report(report)
+    has_issue = bool(report["dead"] or report["pay"])
     if args.check:
         print("\n（--check：没有写入文件）")
+        if args.fail_on_issue and has_issue:
+            sys.exit(2)
         return
     changed = save(text, data)
-    print("\n已写入 data.js" if changed else "\n数据没有变化")
+    print("\n已写入 data.js（如提交请运行 python3 tools/build_sw.py 更新缓存）" if changed else "\n数据没有变化")
     if args.deploy:
-        deploy(f"BiliPicks: 数据刷新 {data['built']}")
+        deploy(f"数据刷新 {data['built']}")
+    if args.fail_on_issue and has_issue:
+        sys.exit(2)
 
 
 def cmd_add(args):
@@ -246,13 +314,15 @@ def cmd_add(args):
     bv = args.bvid
     if not re.fullmatch(r"BV1[0-9A-Za-z]{9}", bv):
         sys.exit(f"{bv} 不像 BV 号（应为 BV1 开头、共 12 位）")
-    if any(v["id"] == bv for v in data["videos"]):
+    if any(v["id"] == bv or v.get("bvid") == bv and int(v.get("page") or 1) == (args.page or 1) for v in data["videos"]):
         sys.exit(f"{bv} 已经在列表里了")
     if args.cat not in data["categories"]:
         sys.exit(f"分类「{args.cat}」不存在，可选：{'、'.join(data['categories'])}")
     code, d = view(bv)
     if code != 0:
         sys.exit(f"{bv} 读不到：{ERRORS.get(code, f'错误码 {code}')}")
+    if is_paid(d):
+        sys.exit(f"{bv} 是充电专属或付费视频，不加入")
     owner = d["owner"]
     page = args.page or 1
     pages = d.get("pages") or []
@@ -261,6 +331,7 @@ def cmd_add(args):
     v = {
         "id": bv,
         "title": args.title or d["title"],
+        "kidTitle": args.title or d["title"],
         "url": f"https://www.bilibili.com/video/{bv}" + (f"?p={page}" if page > 1 else ""),
         "channel": owner["name"],
         "channelUrl": f"https://space.bilibili.com/{owner['mid']}",
@@ -280,9 +351,12 @@ def cmd_add(args):
     if len(pages) > 1:
         v["parts"] = len(pages)
     data["videos"].append(v)
-    if not any(c["name"] == owner["name"] for c in data["channels"]):
-        data["channels"].append({"name": owner["name"], "url": v["channelUrl"], "category": args.cat,
-                                 "minAge": args.age, "caution": "", "reason": "", "hasVideos": True})
+    channels = data.get("channels")
+    if isinstance(channels, dict):
+        channels.setdefault(owner["name"], v["channelUrl"])
+    elif isinstance(channels, list) and not any(c.get("name") == owner["name"] for c in channels):
+        channels.append({"name": owner["name"], "url": v["channelUrl"], "category": args.cat,
+                         "minAge": args.age, "caution": "", "reason": "", "hasVideos": True})
     if args.stage:
         stages = data.get("path", {}).get("stages", [])
         if not 1 <= args.stage <= len(stages):
@@ -293,13 +367,15 @@ def cmd_add(args):
     m, s = divmod(v["duration"] or 0, 60)
     print(f"已加入：{v['title']}（{owner['name']}，{m}:{s:02d}）→ {args.cat}"
           + (f"，成长路线第 {args.stage} 阶段" if args.stage else ""))
+    print("提示：请同步更新 tools/picks.json（或 extras.json）与 tools/kid.json，再运行 make_audio.py 和 build_sw.py。")
     if args.deploy:
-        deploy(f"BiliPicks: 加入 {bv}")
+        deploy(f"加入 {bv}")
 
 
 def main():
     p = argparse.ArgumentParser(description="BiliPicks 数据更新")
     p.add_argument("--check", action="store_true", help="只检查不写入")
+    p.add_argument("--fail-on-issue", action="store_true", help="发现失效或付费变更时以退出码 2 结束（供 CI 使用）")
     p.add_argument("--deploy", action="store_true", help="写入后 git 提交并推送")
     p.add_argument("--skip-tiers", action="store_true", help="不刷新频道榜")
     sub = p.add_subparsers(dest="cmd")

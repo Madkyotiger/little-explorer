@@ -12,8 +12,9 @@ import json
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-INCLUDE = ["index.html", "data.js"]
+INCLUDE = ["index.html", "data.js", "manifest.webmanifest", "favicon.ico"]
 DIRS = ["assets", "audio"]
+EXCLUDE = {"audio/manifest.json"}
 
 TEMPLATE = r"""// 自动生成，别手改：python3 tools/build_sw.py
 // 小小探索岛的本机副本。第一次打开后在后台把页面、图片、语音存到这台设备；
@@ -35,9 +36,16 @@ self.addEventListener('install', e => {
       const k = key(p);
       if (await c.match(k)) return;                     // 上次装到一半已经存过
       for (const o of olds) { const r = await o.match(k); if (r) return c.put(k, r); }  // 没变的文件从旧副本搬
-      const r = await fetch(k, {cache: 'no-cache'});    // 只有变了的才下载
-      if (!r.ok) throw new Error(p + ' ' + r.status);
-      await c.put(k, r);
+      let last;
+      for (let i = 0; i < 2; i++) {
+        try {
+          const r = await fetch(k, {cache: 'no-cache'});    // 只有变了的才下载
+          if (!r.ok) throw new Error(p + ' ' + r.status);
+          await c.put(k, r);
+          return;
+        } catch (err) { last = err; }
+      }
+      throw last;
     }
     async function worker() { while (todo.length) { const p = todo.shift(); try { await one(p); } catch (err) { failed++; } } }
     await Promise.all([worker(), worker(), worker(), worker()]);
@@ -83,7 +91,12 @@ def main():
     for d in DIRS:
         paths += sorted(p for p in (ROOT / d).rglob("*") if p.is_file())
     for p in paths:
-        files[p.relative_to(ROOT).as_posix()] = hashlib.sha1(p.read_bytes()).hexdigest()[:10]
+        if not p.is_file():
+            continue
+        rel = p.relative_to(ROOT).as_posix()
+        if rel in EXCLUDE:
+            continue
+        files[rel] = hashlib.sha1(p.read_bytes()).hexdigest()[:10]
     version = hashlib.sha1(json.dumps(files, sort_keys=True).encode()).hexdigest()[:10]
     out = TEMPLATE.replace("__VERSION__", version).replace("__FILES__", json.dumps(files, ensure_ascii=False, indent=0))
     target = ROOT / "sw.js"
