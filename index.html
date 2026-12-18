@@ -594,7 +594,7 @@ function flushWatch() {
     watching.hasEvent = true;
   } else if (delta > 0 || endChanged) {
     const existing = [...events].reverse().find(ev => ev.t === 'watch' && ev.sid === watching.sid);
-    if (existing) { existing.stayed = total; existing.ended = ended; existing.at = Date.now(); store.set(EVENTS_KEY, events); }
+    if (existing) { existing.stayed = (existing.stayed || 0) + Math.max(0, delta); existing.ended = ended; existing.at = Date.now(); store.set(EVENTS_KEY, events); }
     else if (delta >= 5 || (ended && !watching.flushedEnded)) logEvent({t: 'watch', sid: watching.sid, vid: v.id, cat: v.category, dur, stayed: Math.max(0, delta), ended, pt: !!watching.ptId});
     else return;
   } else {
