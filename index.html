@@ -2263,8 +2263,8 @@ function nudgeGuide(speak = false) {
   const pt = todaysPatient();
   const opened = openedMap[today()] === pt.id || helped[today()] === pt.id;
   const tips = [
-    !opened ? ['叮咚！' + pt.who + '来敲门啦，点信封！', 'line-patientIntro'] : ['动物医院、动物园、游泳湾和舞台都上新啦！', 'line-guide0'],
-    !opened ? ['动物医院、动物园、游泳湾和舞台都上新啦！', 'line-guide0'] : ['看完视频，可以录一句话讲给家人听！', 'line-guide2'],
+    !opened ? ['叮咚！' + pt.who + '来敲门啦，点信封！', 'line-patientIntro'] : ['舞台上新了街头钢琴和爵士舞，微观世界也有新发现！', 'line-guide0'],
+    !opened ? ['舞台上新了街头钢琴和爵士舞，微观世界也有新发现！', 'line-guide0'] : ['看完视频，可以录一句话讲给家人听！', 'line-guide2'],
     !opened ? ['敲 3 下信封，拆' + pt.who + '的信！', 'line-guide1'] : ['在探索本里给照片盖个印章吧！', 'line-guide9'],
     ['点一点草地，会开出彩色小花哦！', 'line-guide3'],
     ['点天上的白云，会掉小心心！', 'line-guide4'],
