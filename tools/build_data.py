@@ -41,5 +41,5 @@ assert [pl["cat"] for pl in kid["places"]]==cats
 data={"site":{"curator":"爸爸","audience":"7 岁","timezone":"Asia/Shanghai"},"categories":cats,"videos":vids,"channels":ch,
       "places":kid["places"],"patients":kid["patients"],"tries":kid["tries"],"lines":kid["lines"],"clues":clues,"built":datetime.date.today().isoformat()}
 out=here.parent/"data.js"
-out.write_text("// 小小探索岛数据：视频清单都在这一行里。改完运行 python3 update.py --check 检查。\n// 基于 BiliPicks（MIT，github.com/limin112/bilipicks）。DATA 必须保持在单独一行。\nconst DATA = "+json.dumps(data,ensure_ascii=False)+";\n",encoding="utf-8")
+out.write_text("// 自动生成，请勿手改：python3 tools/build_data.py tools/verified-20261115.json（只读巡检：python3 update.py --check）\n// 基于 BiliPicks（MIT，github.com/limin112/bilipicks）。DATA 必须保持在单独一行。\nconst DATA = "+json.dumps(data,ensure_ascii=False)+";\n",encoding="utf-8")
 print(len(vids),"videos ->",out)

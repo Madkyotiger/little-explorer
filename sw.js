@@ -1,10 +1,10 @@
 // 自动生成，别手改：python3 tools/build_sw.py
 // 小小探索岛的本机副本：更新时仅阻塞安装 4 个核心壳文件（秒级激活），
 // 其余图片与语音在后台补齐并按内容指纹按需缓存，未改动文件从旧副本迁移。
-const V = 'db693d5417';
+const V = 'c7944983c4';
 const FILES = {
 "index.html": "bb0742dc1a",
-"data.js": "31e9739eeb",
+"data.js": "ede7c42931",
 "manifest.webmanifest": "d4969b9fa0",
 "favicon.ico": "23d4b2dc87",
 "assets/bg-cork.webp": "75ae1bb19f",

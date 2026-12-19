@@ -1,5 +1,9 @@
-"""把 data.js 里孩子要听的文字生成语音（edge-tts，晓晓自然女声，无变调失真）。已生成且文字没变的跳过。
-用法：python3 tools/make_audio.py   （需要 pip install edge-tts）"""
+"""读取 data.js 中孩子要听的标题、来客提问、展厅欢迎语、线下小卡与向导台词，并发生成 MP3 语音到 audio/。
+
+用法：python3 tools/make_audio.py   （依赖 pip install edge-tts）
+说明：使用微软晓晓自然女声（zh-CN-XiaoxiaoNeural，原速 +0%、原调 +0Hz），6 并发带自动重试；
+      通过 audio/manifest.json 比对 SHA-1 短指纹，跳过未改动条目并自动清理已移除条目的旧 MP3。
+"""
 import asyncio, json, re, hashlib
 from pathlib import Path
 import edge_tts
