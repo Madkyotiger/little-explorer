@@ -33,7 +33,7 @@
 | `tools/build_data.py` | 上面三份 + B 站核实信息 → `data.js`；充电专属或付费视频会直接报错 |
 | `tools/make_audio.py` | 把孩子要听的文字并发生成语音到 `audio/`（edge-tts，`zh-CN-XiaoxiaoNeural` 晓晓自然女声，原速原调无变调失真；文字没变的跳过，已删除的自动清理） |
 | `assets/` | 8 件水彩器物（`obj-*.webp`）、罗盘（`obj-compass.webp`）、探索本、漂流瓶、向导、全出血晴空探索岛与展厅底图（`bg-island*.webp`、`bg-wood/cork/water/strata.webp`）、离线子集字体（`kuaile/wenkai/fredoka.woff2`，SIL OFL）、互动小物（`prop-*.webp`）、28 只小客人、各地点兼容横幅、山海经与英文动画逐集封面、主屏幕图标 |
-| `sw.js` | 本机副本清单（`tools/build_sw.py` 生成，别手改）：第一次打开后在后台把页面、图片、语音存进设备，之后从本机读；更新时只下载指纹变了的文件（单个文件失败会自动重试一次），下次打开生效。本地 `.git/hooks/pre-commit` 会在每次提交前自动重算；换电脑维护要重新装这个钩子 |
+| `sw.js` | 本机副本清单（`tools/build_sw.py` 生成，别手改）：更新时只阻塞下载 4 个核心壳文件（约 330 KB，秒级激活并自动刷新，不打断正在看的视频与弹窗），其余图片和语音按指纹在后台补齐与按需缓存，并迁移旧版未改动文件；从后台切回桌面快捷方式/Web App 时自动检查更新（`updateViaCache: 'none'`）。本地 `.git/hooks/pre-commit` 会在每次提交前自动重算；换电脑维护要重新装这个钩子 |
 | `update.py` | 视频健康巡检脚本：支持单集 BV、分 P 合集（按 BV 缓存去重）和番剧 `ep`，检测失效与付费/充电专属/试看变更，保留本地 `assets/` 封面 |
 | `.github/workflows/check-videos.yml` | 每周日自动运行只读巡检 `python3 update.py --check --fail-on-issue`，发现失效或付费变更时自动创建/评论 Issue |
 | `docs/` | 界面方向图、Fable 5.2 的意见、各版截图 |

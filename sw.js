@@ -1,9 +1,9 @@
 // 自动生成，别手改：python3 tools/build_sw.py
 // 小小探索岛的本机副本。第一次打开后在后台把页面、图片、语音存到这台设备；
 // 之后打开直接从本机读。网页更新时只下载内容变了的文件（按指纹比对）。
-const V = '9685d1f170';
+const V = '0bb9b1efac';
 const FILES = {
-"index.html": "260a0f53c3",
+"index.html": "4ac651394e",
 "data.js": "e0fdf164c7",
 "manifest.webmanifest": "af2b1c630d",
 "favicon.ico": "23d4b2dc87",
@@ -306,40 +306,83 @@ const CACHE = 'island-' + V;
 const SCOPE = new URL(self.registration.scope);
 const key = p => new URL(p + '?h=' + FILES[p], SCOPE).href;
 
+const CORE = ['index.html', 'data.js', 'manifest.webmanifest', 'favicon.ico'];
+let warming = null;
+
+async function oldCaches() {
+  const names = (await caches.keys()).filter(k => k.startsWith('island-') && k !== CACHE);
+  return Promise.all(names.map(n => caches.open(n)));
+}
+
+async function fetchAndStore(c, olds, p) {
+  const k = key(p);
+  if (await c.match(k)) return;
+  for (const o of olds) {
+    const r = await o.match(k);
+    if (r) { await c.put(k, r.clone()); return; }
+  }
+  let last;
+  for (let i = 0; i < 2; i++) {
+    try {
+      const r = await fetch(k, {cache: 'no-cache'});
+      if (!r.ok) throw new Error(p + ' ' + r.status);
+      await c.put(k, r.clone());
+      return;
+    } catch (err) { last = err; }
+  }
+  throw last;
+}
+
+async function runBatch(list, concurrency) {
+  const c = await caches.open(CACHE);
+  const olds = await oldCaches();
+  const todo = list.slice();
+  let failed = 0;
+  async function worker() {
+    while (todo.length) {
+      const p = todo.shift();
+      try { await fetchAndStore(c, olds, p); } catch { failed++; }
+    }
+  }
+  await Promise.all(Array.from({length: concurrency}, worker));
+  return failed;
+}
+
+function warmAll() {
+  if (warming) return warming;
+  warming = (async () => {
+    try {
+      const failed = await runBatch(Object.keys(FILES), 6);
+      if (failed === 0) {
+        for (const k of await caches.keys()) {
+          if (k.startsWith('island-') && k !== CACHE) await caches.delete(k);
+        }
+      }
+    } finally { warming = null; }
+  })();
+  return warming;
+}
+
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
-    const c = await caches.open(CACHE);
-    const olds = [];
-    for (const k of await caches.keys()) if (k.startsWith('island-') && k !== CACHE) olds.push(await caches.open(k));
-    const todo = Object.keys(FILES);
-    let failed = 0;
-    async function one(p) {
-      const k = key(p);
-      if (await c.match(k)) return;                     // 上次装到一半已经存过
-      for (const o of olds) { const r = await o.match(k); if (r) return c.put(k, r); }  // 没变的文件从旧副本搬
-      let last;
-      for (let i = 0; i < 2; i++) {
-        try {
-          const r = await fetch(k, {cache: 'no-cache'});    // 只有变了的才下载
-          if (!r.ok) throw new Error(p + ' ' + r.status);
-          await c.put(k, r);
-          return;
-        } catch (err) { last = err; }
-      }
-      throw last;
-    }
-    async function worker() { while (todo.length) { const p = todo.shift(); try { await one(p); } catch (err) { failed++; } } }
-    await Promise.all([worker(), worker(), worker(), worker()]);
-    if (failed) throw new Error(failed + ' files failed');  // 没装全就不启用，下次打开接着装
+    // 仅阻塞安装 4 个核心壳文件（约 330 KB），1 秒内即可激活新版；图片和语音随后在后台补齐并支持按需缓存
+    const failed = await runBatch(CORE.filter(p => FILES[p]), 4);
+    if (failed) throw new Error(failed + ' core files failed');
     await self.skipWaiting();
   })());
 });
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k.startsWith('island-') && k !== CACHE) await caches.delete(k);
+    const names = (await caches.keys()).filter(k => k.startsWith('island-') && k !== CACHE);
+    // 最多保留 1 份旧副本供后台迁移未改动的文件，避免堆积
+    for (let i = 0; i < names.length - 1; i++) await caches.delete(names[i]);
     await self.clients.claim();
   })());
+});
+
+self.addEventListener('message', e => {
+  if (e.data === 'warm') e.waitUntil(warmAll());
 });
 
 self.addEventListener('fetch', e => {
@@ -349,8 +392,22 @@ self.addEventListener('fetch', e => {
   if (p === '') p = 'index.html';
   if (!FILES[p]) return;
   e.respondWith((async () => {
-    const r = await (await caches.open(CACHE)).match(key(p));
-    if (!r) return fetch(e.request);
+    const c = await caches.open(CACHE);
+    const k = key(p);
+    let r = await c.match(k);
+    if (!r) {
+      for (const o of await oldCaches()) {
+        r = await o.match(k);
+        if (r) { c.put(k, r.clone()).catch(() => {}); break; }
+      }
+    }
+    if (!r) {
+      // 直接拉取带指纹的完整 200 响应再写入缓存，避免 Safari Range 请求返回 206 导致无法缓存
+      const net = await fetch(k, {cache: 'no-cache'});
+      if (!net.ok) return net;
+      r = net.clone();
+      c.put(k, net).catch(() => {});
+    }
     const range = e.request.headers.get('range');
     if (!range) return r;
     // Safari 放音频会带 Range 请求，必须回 206，否则声音放不出来

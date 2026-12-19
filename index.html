@@ -1866,10 +1866,14 @@ function flushWatch() {
   queueSync(1500);
 }
 window.addEventListener('pagehide', () => flushWatch());
-window.addEventListener('pageshow', e => { if (e.persisted && current.view === 'watch' && watching) paintTime(); });
+window.addEventListener('pageshow', e => {
+  if (e.persisted && current.view === 'watch' && watching) paintTime();
+  if (e.persisted && window._pingSW) window._pingSW();
+});
 
 function route() {
   const [view, arg] = location.hash.slice(1).split('/');
+  if ((!view || view === 'home' || view === 'place') && window._maybeReloadSW && window._maybeReloadSW(true)) return;
   closeModal(); closeCompassSlip(); stopMetro(); stopRestTimer(); stopIdle(); stopHop();
   clearTimeout(endKill);
   const pl = $('#player'); if (pl) pl.innerHTML = '';
@@ -3125,7 +3129,7 @@ function openModal(html, {wide = false, stamp = false, cls = ''} = {}) {
   s.className = 'sheet' + (wide ? ' wide' : '') + (stamp ? ' stamp' : '') + (cls ? ' ' + cls : '');
   s.innerHTML = html; $('#modal').hidden = false;
 }
-function closeModal() { stopRec(true); $('#modal').hidden = true; const s = $('#sheet'); s.className = 'sheet'; s.innerHTML = ''; }
+function closeModal() { stopRec(true); $('#modal').hidden = true; const s = $('#sheet'); s.className = 'sheet'; s.innerHTML = ''; setTimeout(() => { if (window._maybeReloadSW) window._maybeReloadSW(); }, 0); }
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) { hush(); closeModal(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeCompassSlip(); if (!$('#modal').hidden) { hush(); closeModal(); } } });
 
@@ -3614,7 +3618,7 @@ $('#a-update').onclick = async () => {
       toast('发现新版本，正在更新…');
       const w = reg.waiting || reg.installing;
       w.addEventListener('statechange', () => { if (w.state === 'activated') location.reload(); });
-      setTimeout(() => location.reload(), 6000);
+      setTimeout(() => location.reload(), 12000);
     } else toast('已经是最新版本');
   } catch { toast('检查失败，请先确认已联网', 'x'); }
   btn.disabled = false; btn.textContent = '检查更新';
@@ -3623,17 +3627,50 @@ $('#a-update').onclick = async () => {
 setTimeout(() => syncNow(), 4000);
 setInterval(() => syncNow(), 10 * 60e3);
 setInterval(() => { if (skyPref === 'auto') applySky(); }, 5 * 60e3);
-window.addEventListener('online', () => syncNow());
+window.addEventListener('online', () => { syncNow(); if (window._pingSW) window._pingSW(true); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
   applySky();
   if (current.view === 'home' && lastHomeDay && lastHomeDay !== today()) renderHome();
   syncNow();
+  if (window._pingSW) window._pingSW();
 });
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  let hadCtrl = !!navigator.serviceWorker.controller;
+  let swReg = null, lastUpd = 0, pendingReload = false, reloaded = false;
+  const maybeReload = (fromSafeRoute = false) => {
+    if (!pendingReload || reloaded) return false;
+    const modalOpen = !fromSafeRoute && $('#modal') && !$('#modal').hidden;
+    if (modalOpen) return false;
+    if (!fromSafeRoute && (current.view === 'watch' || current.view === 'grownup' || current.view === 'rest')) return false;
+    reloaded = true;
+    location.reload();
+    return true;
+  };
+  const pingSW = (force = false) => {
+    const now = Date.now();
+    if (!swReg || (!force && now - lastUpd < 60e3)) return;
+    lastUpd = now;
+    swReg.update().catch(() => {});
+  };
+  window._maybeReloadSW = maybeReload;
+  window._pingSW = pingSW;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadCtrl) { hadCtrl = true; return; }
+    pendingReload = true;
+    maybeReload();
+  });
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => {
+      swReg = r; lastUpd = Date.now();
+      setTimeout(() => {
+        try {
+          const act = r.active || navigator.serviceWorker.controller;
+          if (act) act.postMessage('warm');
+        } catch {}
+      }, 2500);
+    }).catch(() => {});
     try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
   });
 }
