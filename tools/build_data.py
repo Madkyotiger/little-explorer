@@ -20,15 +20,20 @@ kid=json.load(open(here/"kid.json",encoding="utf-8"))
 ids={v["id"] for v in vids}
 series=kid.get("series",{})
 requests=kid.get("requests",{})
+added=kid.get("added",{})
 for v in vids:
     v["kidTitle"]=kid["kidTitles"][v["id"]]
     if v["id"] in series: v["series"]=series[v["id"]]
     if v["id"] in requests and requests[v["id"]]: v["request"]=requests[v["id"]]
+    if v["id"] in added and added[v["id"]]: v["added"]=added[v["id"]]
 for pt in kid["patients"]:
     assert pt["video"] in ids, pt
+clues=kid.get("clues",{})
+for src_id,c in clues.items():
+    assert src_id in ids and c["to"] in ids, (src_id,c)
 assert [pl["cat"] for pl in kid["places"]]==cats
 data={"site":{"curator":"爸爸","audience":"7 岁","timezone":"Asia/Shanghai"},"categories":cats,"videos":vids,"channels":ch,
-      "places":kid["places"],"patients":kid["patients"],"tries":kid["tries"],"lines":kid["lines"],"built":datetime.date.today().isoformat()}
+      "places":kid["places"],"patients":kid["patients"],"tries":kid["tries"],"lines":kid["lines"],"clues":clues,"built":datetime.date.today().isoformat()}
 out=here.parent/"data.js"
 out.write_text("// 小小探索岛数据：视频清单都在这一行里。改完运行 python3 update.py --check 检查。\n// 基于 BiliPicks（MIT，github.com/limin112/bilipicks）。DATA 必须保持在单独一行。\nconst DATA = "+json.dumps(data,ensure_ascii=False)+";\n",encoding="utf-8")
 print(len(vids),"videos ->",out)
