@@ -1,24 +1,21 @@
 #!/usr/bin/env python3
-"""BiliPicks 数据更新脚本（只用 Python 标准库，在自己电脑上运行）。
+"""小小探索岛视频健康巡检脚本（基于 BiliPicks 改造，仅用 Python 标准库）。
 
-数据都在 data.js 的 `const DATA = {...};` 这一行里，本脚本读它、改它、写回去。
+数据位于 data.js 的 `const DATA = {...};` 单行中。支持单集 BV、分 P 合集（按 BV 缓存去重）
+与番剧 ep 的只读检测。
 
-用法（在仓库根目录运行）：
-  python3 update.py                 刷新：检查失效视频，补封面和时长，更新频道榜的粉丝数
-  python3 update.py --check         只检查、出报告，不改文件
-  python3 update.py --deploy        刷新后 git 提交并推送（托管在 GitHub Pages / Cloudflare Pages 时会自动上线）
-  python3 update.py --skip-tiers    刷新时跳过频道榜（少发几十个请求）
+常用用法（在仓库根目录运行）：
+  python3 update.py --check                   只读巡检失效、付费、充电专属与试看变更（不改文件）
+  python3 update.py --check --fail-on-issue   供 CI 使用，发现异常时以退出码 2 结束
+  python3 update.py                           刷新封面/时长并写回 data.js（会保留本地 assets/ 封面）
+  python3 update.py --skip-tiers              刷新时跳过频道榜请求
+  python3 update.py --deploy                  刷新后 git 提交并推送（注意：仅推当前分支，正式站读 live）
 
-  python3 update.py add BV1xxxxxxxxx --cat 数学 --age 10 --reason "推荐理由" \
-      [--caution "家长提示"] [--page 2] [--stage 3 --note "在成长路线里的说明"] \
-      [--title "自己起的标题"] [--orig "原作者"]
-      加一条视频：标题、UP 主、封面、时长自动从 B 站读取。
-      --title  B 站标题太长或太标题党时，换一个自己写的标题
-      --orig   搬运、译制的视频写上原作者（比如 "Andrej Karpathy"），页面会标出来
-      --page   多 P 视频默认播第几 P（比如 Mark Rober 的中文配音在第 2P）
-      --stage  同时加进「成长路线」第几阶段（从 1 开始数）
+注意：本仓库的权威视频清单在 tools/picks.json、tools/extras.json 与 tools/kid.json。
+请通过修改这些文件并运行 tools/build_data.py → tools/make_audio.py → tools/build_sw.py 新增视频；
+虽然本脚本保留了继承自 BiliPicks 的 `add` 子命令，但它会直接改写 data.js，下次运行 build_data.py 会被覆盖。
 
-请求 B 站公开接口时会放慢节奏（每个请求间隔约半秒），只读公开信息，不登录。
+请求 B 站公开接口时会放慢节奏（约每 0.5 秒一次），只读公开信息，不登录。
 """
 import argparse
 import datetime

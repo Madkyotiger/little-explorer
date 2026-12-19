@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#48d1e0" id="meta-theme">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="探索岛">
-<meta name="description" content="小小探索岛：家长手选的儿童科普游戏岛，小动物、恐龙、细菌、山海经、老动画、英文、游泳、跳舞。">
+<meta name="description" content="小小探索岛：家长手选的儿童科普与音乐探索岛，涵盖动物、恐龙、细菌病毒、山海经、经典老动画、英文动画、游泳、街头钢琴与少儿爵士舞，零算法、无打卡。">
 <title>小小探索岛</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
@@ -2626,7 +2626,8 @@ function renderPlace(id) {
   const reqs = list.filter(v => v.request);
   const normal = list.filter(v => !v.request);
   if (id !== 'myth' && id !== 'english') {
-    normal.sort((a, b) => (b.added || '').localeCompare(a.added || ''));
+    const ord = x => x.custom ? '9999' + String(x.added || '') : String(x.added || '');
+    normal.sort((a, b) => ord(b).localeCompare(ord(a)));
   }
 
   const reqHTML = reqs.map(v => {

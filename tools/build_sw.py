@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """生成 sw.js：让网站在孩子的设备上存一份，之后打开直接从本机读。
 
-每个文件按内容算一个短指纹写进 sw.js。网页更新后，设备只重新下载指纹变了的文件，
-其余从旧的本机副本里搬过来。改了 index.html / data.js / assets / audio 之后必须重跑
-（本地 git pre-commit 钩子会自动跑并把 sw.js 加进提交）。
+每个文件按内容算一个短指纹写进 sw.js。更新时 install 阶段仅阻塞下载 4 个核心壳文件
+（index.html、data.js、manifest.webmanifest、favicon.ico，约 330 KB），实现秒级激活；
+其余图片和语音在后台 6 并发静默补齐并在访问时按需缓存，未改动的文件从旧副本迁移，
+全部补齐后自动清理旧缓存。
+
+改了 index.html / data.js / assets / audio / manifest.webmanifest / favicon.ico
+（或本脚本自身）之后必须重跑；本地 git pre-commit 钩子会在提交上述前端文件时自动执行。
 
 用法：python3 tools/build_sw.py
 """
@@ -17,8 +21,8 @@ DIRS = ["assets", "audio"]
 EXCLUDE = {"audio/manifest.json"}
 
 TEMPLATE = r"""// 自动生成，别手改：python3 tools/build_sw.py
-// 小小探索岛的本机副本。第一次打开后在后台把页面、图片、语音存到这台设备；
-// 之后打开直接从本机读。网页更新时只下载内容变了的文件（按指纹比对）。
+// 小小探索岛的本机副本：更新时仅阻塞安装 4 个核心壳文件（秒级激活），
+// 其余图片与语音在后台补齐并按内容指纹按需缓存，未改动文件从旧副本迁移。
 const V = '__VERSION__';
 const FILES = __FILES__;
 const CACHE = 'island-' + V;

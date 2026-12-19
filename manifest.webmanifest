@@ -1,7 +1,7 @@
 {
   "name": "小小探索岛",
   "short_name": "探索岛",
-  "description": "家长手选的儿童科普视频小岛",
+  "description": "家长手选的儿童科普与音乐探索岛，零算法、支持离线缓存",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

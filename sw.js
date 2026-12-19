@@ -1,11 +1,11 @@
 // 自动生成，别手改：python3 tools/build_sw.py
-// 小小探索岛的本机副本。第一次打开后在后台把页面、图片、语音存到这台设备；
-// 之后打开直接从本机读。网页更新时只下载内容变了的文件（按指纹比对）。
-const V = 'b81e50c790';
+// 小小探索岛的本机副本：更新时仅阻塞安装 4 个核心壳文件（秒级激活），
+// 其余图片与语音在后台补齐并按内容指纹按需缓存，未改动文件从旧副本迁移。
+const V = 'db693d5417';
 const FILES = {
-"index.html": "d8170d005f",
+"index.html": "bb0742dc1a",
 "data.js": "31e9739eeb",
-"manifest.webmanifest": "af2b1c630d",
+"manifest.webmanifest": "d4969b9fa0",
 "favicon.ico": "23d4b2dc87",
 "assets/bg-cork.webp": "75ae1bb19f",
 "assets/bg-island-tall.webp": "6e984e60a9",

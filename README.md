@@ -1,50 +1,166 @@
 # 小小探索岛
 
-家长手选的儿童科普探索岛（B 站官方嵌入播放器）。以明亮、鲜艳、活泼的「晴空魔法探索岛」水彩绘本游戏风设计——碧蓝海湾、奶油沙滩、嫩绿草地、彩虹标题与糖果色立体圆角标签，去掉生硬的圆角白框卡片，随真实时间在晨光、日光、晚霞、星空夜灯间柔和切换（也可手动切换）。内置欢快 Web Audio 合成拟音、彩纸星尘点击特效与全岛互动彩蛋（点草地随机开小花并弹五声音阶、点云朵下小心心、点小黄鸭转圈嘎嘎叫、碰小草飞出七只彩蝶、点铅笔画彩虹星星）。全站采用离线子集化的可爱字体（站酷快乐体、霞鹜文楷 Lite、Fredoka，SIL OFL），弱化阅读门槛并随处配有显眼的黄色朗读喇叭按钮。岛上 8 件贴纸器物对应 8 个明亮全出血展厅：动物医院与动物园（蜜桃奶油无缝软木照片墙与彩色图钉/波点胶带）、微观世界（人鱼蓝可点破彩色肥皂泡泡海洋与培养皿）、恐龙谷（暖桃杏色砂岩峡谷）、游泳湾（阳光水彩泳池、小黄鸭与点击波纹）、舞台（玫紫梦幻剧场、彩虹串灯与星星打拍器）、云上山海（朝霞蜜桃青绿画卷与红流苏书签）、英语小剧场（星空靛蓝露天电影与彩色 35mm 胶片带），共 131 条视频（含新扩充的动物医院、动物园、游泳湾、舞台[含街头钢琴即兴/合奏与少儿爵士舞]、微观世界[细菌与病毒]与恐龙谷内容，新加入的视频排在各展厅最前面并显示「上新」角标，看完后自动消失）。没有推荐算法，没有积分、打卡和上锁；游戏感来自世界、器物和角色：
+爸爸为 7 岁孩子手选的儿童科普与音乐探索岛（无构建、无第三方前端依赖、单页 PWA，基于 B 站官方嵌入播放器）。
 
-- **语音优先的小向导**：左下角重绘的高清近景小向导（桌面端从底边立体探出挥手，移动端以阳光金圆探头徽章呈现）配泡泡提示与喇叭按钮，点一下直接播报预录好的 10 条自然中文语音指引（`audio/line-guide*.mp3`，不再回退到生硬的浏览器合成语音）；岛上所有标题与小卡都能点黄色喇叭听。
-- **今日来客（草莓粉火漆信）**：每天一只小动物探头趴在系着金丝带的草莓粉信封上（28 只轮换，约四周不重复，已修复 `p01`～`p14` 原图白色毛发内部半透明镂空），未拆时主动跳动发光并弹出“叮咚！点我呀！”气泡；点 3 下（`敲 → 咚 → 开`）伴随漫画音效字、递增音阶与彩纸雨展开信纸听它提问，视频就是答案；看完可直接录回信并盖“已回信”章。
-- **挖化石 & 转转看**：沙滩边放置闪闪发光的砂岩化石（点开 `<canvas>` 刷土挖宝藏，带“呼——吹一口气！”与彩纸庆祝）与带旋转彩色指针的“转转看”罗盘（转出惊喜视频并自动朗读标题）；不做也没损失。
-- **我想试试**：每个展厅底部有一张锯齿邮票式“我想试试”入口，点开伴随彩纸抽一张线下小卡，做到了拍照放进探索本。不做没关系，不能拿来换看视频。
-- **双页硬壳探索本**：左页为贴着和纸胶带的拍立得照片（支持放大查看、对应小卡与手动盖树叶/爪印/星星火漆章），右页为带波形动画的录音磁带与“我想知道”漂流瓶（最多 1 分钟），底部为收藏的小胶片。默认只存在这台设备的浏览器里（照片和录音以 ArrayBuffer 存在 IndexedDB `island-book-2`；iPad Safari 直接存 Blob 刷新后会读不回），不上传；仅当大人在控制面板手动填入私人备份地址后才会上传备份。删除作品采用站内温柔确认弹层。
-- **轻“已看”痕迹、爸爸火漆特快与单张线索纸条**：不做计数、进度条或徽章；播完的视频仅显示极轻的“看过”/“上次看到”标记。爸爸在 `tools/kid.json` 的 `requests` 字段或控制面板添加的视频会在展厅顶部显示为“爸爸为你找到啦”火漆特快明信片；播完遮罩会最多展示 1 张“顺藤摸瓜”线索纸条（来自 `kid.json` 的 `clues` 或同系列下一集），绝不做上滑连播。
-- **观看时间与萤火虫休息页**：按分钟算。默认每段 30 分钟、休息 10 分钟，周一到周五每天 30 分钟、周末每天 90 分钟；正在看的视频不半路打断。播放页用柔和的黄铜沙漏进度条（轻点可看精确分钟数）；休息页用日落呼吸光晕与逐颗点亮的小萤火虫替代焦虑的大数字倒计时（全天用完切换为晚安草地）；主动点“歇一会儿”会进入 1 分钟 5 颗萤火虫的放松小憩且不锁视频。计时只记在这台设备上（localStorage）。
-- **大人控制面板**（首页“给大人看”，`#grownup`）：一进去先输 4 位密码（第一次进来设置，存 `island-pin-v1`），离开面板就重新锁上。系统设置风格，和孩子那套画风分开。主要功能：
-  - 改观看时间（加减按钮，改完即存）、今天加 15 分钟／结束休息。
-  - 在 8 个地方里添加或删除视频：填 B 站网址或 BV 号（认 `?p=` 分P和番剧 `ep` 号；b23.tv 短链接要先打开再复制）、孩子看到的标题、时长（分钟，用来在快播完时盖住 B 站推荐）、可选“点播”问题。加的视频存在 `localStorage` `island-custom-v1`，排在那个地方最前面，封面用地点横幅，标题用系统朗读；网页拿不到 B 站信息，要大人先确认能免费看。
-  - **档案备份（可选，默认关闭）**：可填写家里电脑的个人 Tailscale HTTPS 地址（存 `island-archive-url-v1`，不写死在公开仓库代码里）。开启后会自动把照片、录音、探索本状态与精简观看记录备份一份到家里电脑；孩子在探索本里删掉的，家里那份不删。
-  - **给爸爸的记录**：支持导出或复制匿名使用摘要 JSON（仅含观看统计与作品文字清单，不含密码、照片和录音文件），孩子看不到，方便爸爸复盘选片。
-  - **检查更新**：触发 Service Worker 刷新，方便添加到 iPad 主屏幕后手动拉取最新清单。
-- **防跳到 B 站**：iPad／电脑用的桌面版播放器加了 `sandbox`（不给 allow-popups），点标题、头像、画面都弹不出 B 站；手机版播放器加 sandbox 会黑屏，所以手机上没加，仍会跳。播放页底部“给大人看”默认折叠，其中的 B 站外链需**长按 1.5 秒**才会显示，防止孩子误点跳出。视频快结束时网页用自己的“看完啦”盖住播放器，挡住播完后的推荐。
-- 适配手机竖屏与 iPad／电脑横竖屏；外部封面加载失败时自动回退为对应水彩器物插画。支持 `favicon.ico`、`apple-touch-icon` 与 `manifest.webmanifest`（添加到主屏幕体验）。
+**在线访问**：https://madkyotiger.github.io/little-explorer/  
+（GitHub Pages 部署自 `live` 分支；`main` 为开发与自动巡检分支，推送 `main` 不会上线；`v2` 为早期归档分支。）
 
-在线：https://madkyotiger.github.io/little-explorer/ （GitHub Pages 读 `live` 分支；`main` 是开发版，推 `main` 不会上线）
+---
 
-## 文件
+## 设计理念
 
-| 文件 | 作用 |
+- **零算法、100% 手选**：没有信息流、没有推荐连播，每条视频都经 B 站接口核验免费可看并由家长人工复核封面。
+- **有世界和角色，不做账本式游戏化**：不做积分、打卡连胜、完成率进度条或解锁徽章，也不对分类上锁；游戏感来自场景、器物、每日来客与探索本里“她自己做出来的东西”。
+- **面向低龄、语音优先**：采用明亮活泼的「晴空魔法探索岛」水彩绘本风与离线子集化可爱字体（站酷快乐体、霞鹜文楷 Lite、Fredoka，SIL OFL），弱化阅读门槛；全站标题、小卡、展厅欢迎语与小向导指引均配有 **212 条**预录自然中文语音（`zh-CN-XiaoxiaoNeural`，原速原调），随处可点黄色喇叭收听。
+
+---
+
+## 8 大展厅与内容一览
+
+当前共收录 **131 条**视频（`tools/picks.json` 单集 92 条 + `tools/extras.json` 分 P/番剧单集 39 条）、**28 只**每日轮换小客人、**24 张**线下“我想试试”小卡（每展厅 3 张）与 **37 条**播完线索纸条：
+
+| 展厅名称 | 内部 `category` / `id` | 数量 | 展厅视觉与互动 | 内容亮点 |
+|---|---|---:|---|---|
+| **动物医院** | `小动物医生` / `vet` | 13 | 蜜桃奶油无缝软木照片墙、彩色图钉/波点胶带 | 宠物医生日常、动物园兽医、小雪豹体检、熊猫量血压、给河马刷牙 |
+| **动物园** | `动物世界` / `zoo` | 12 | 蜜桃奶油无缝软木照片墙、彩色图钉/波点胶带 | 小熊猫与浣熊、鸭嘴兽、变色龙、水豚、水獭、猫咪、企鹅、深海发光生物、海豚（TED-Ed） |
+| **微观世界** | `细菌和病毒` / `lab` | 18 | 人鱼蓝培养皿、可戳破彩色肥皂泡泡 | 细菌与病毒科普、噬菌体、酸奶益生菌、蛀牙、创可贴、霉菌、4K 草履虫、显微镜微观世界、神奇校车 |
+| **恐龙谷** | `恐龙和古生物` / `dino` | 11 | 暖桃杏色砂岩峡谷 | 霸王龙、羽王龙、蛮龙、贝贝龙、邓氏鱼、化石形成、地球 46 亿年、寒武纪与古生物餐厅 |
+| **游泳湾** | `游泳` / `swim` | 11 | 阳光水彩泳池、小黄鸭、点水面起波纹 | 奥运游泳与花样游泳夺冠、漂浮原理、蛙泳/自由泳换气、仰漂站立、下水前热身 |
+| **舞台** | `爵士舞` / `stage` | 22 | 玫紫梦幻剧场、彩虹串灯、星星打拍器、多排均衡金色挂绳 | 街头钢琴即兴/合奏/斗琴、少儿爵士舞与齐舞展演、芭蕾足尖与转圈科普 |
+| **云上山海** | `山海经` / `myth` | 26 | 朝霞蜜桃青绿长卷、红流苏“上次看到”书签 | 《给孩子的山海经》（20）、《经典老动画》（5）、《山海经奇》（1） |
+| **英语小剧场** | `英文动画` / `english` | 18 | 星空靛蓝露天电影、彩色 35mm 胶片带、系列筛选标签 | 《彼得兔的故事》（8）、《海底小纵队》（6）、《神奇校车》（4） |
+
+> 注：为兼容已有数据与家长面板保存的自定义视频，`舞台` 的内部 `category` 键保持为 `爵士舞`，实际内容已涵盖街头钢琴即兴/合奏与少儿爵士舞。
+
+---
+
+## 核心功能
+
+- **全岛氛围与互动彩蛋**：首页随真实时间在晨光、日光、晚霞、星空夜灯间柔和切换（也可点左上角 `天光` 手动切换）；内置 Web Audio 合成拟音与彩纸星尘特效（点草地随机开小花并弹五声音阶、点云朵掉小心心、点小黄鸭转圈嘎嘎叫、碰蕨叶飞出七只彩蝶、点铅笔画彩虹星星）。
+- **高清语音小向导**：左下角近景透明贴纸小向导（桌面/iPad 横屏从底边立体探出并置于夜间天光遮罩之上；手机竖屏为阳光金圆探头徽章），点击即可轮播预录好的 10 条自然中文指引（`audio/line-guide0.mp3`～`line-guide9.mp3`，不再回退到生硬的浏览器机器朗读）。
+- **今日来客（草莓粉火漆信）**：每天 1 只小动物探头趴在系金丝带的草莓粉信封上（28 只轮换，约四周不重复，已修复 `pt-p01`～`pt-p14` 原图白色毛发半透明镂空）；点 3 下（`敲 → 咚 → 开`）拆信听它提问，对应视频就是答案，看完可直接录回信并盖“已回信”章。
+- **挖化石 & 转转看**：沙滩边放置每日砂岩化石（`<canvas>` 刷土刮刮乐，带彩纸庆祝）与彩色指针罗盘“转转看”（随机抽 1 个未看/有趣视频并朗读标题）；不做也没损失。
+- **我想试试**：每个展厅底部有一张锯齿邮票入口，随机抽一张线下小卡（共 24 张），做到后可拍照存进探索本，不能用来换看视频时长。
+- **双页硬壳探索本**：左页为贴和纸胶带的拍立得照片（支持放大查看、对应小卡与手动盖树叶/爪印/星星火漆章），右页为带波形动画的录音磁带与“我想知道”漂流瓶（最长 1 分钟），底部为收藏小胶片；删除作品采用站内温柔确认弹层。
+- **上新置顶、轻“已看”痕迹与线索纸条**：
+  - 在 `tools/kid.json` 的 `added` 中标注日期的视频会自动排在非系列展厅最前面（家长面板添加的 `custom` 视频始终排在最最前面），未看前显示「上新」角标，看完后自动消失。
+  - 展厅标题旁仅显示总条数，播完视频仅留轻量 `看过啦` / `上次看到` 标记。
+  - 在 `tools/kid.json` 的 `requests` 或家长面板填写“点播”问题的视频会在展厅顶部显示为“爸爸为你找到啦”火漆特快明信片。
+  - 播完遮罩最多展示 1 张“顺藤摸瓜”线索纸条（来自 `clues` 或同系列下一集），绝不自动连播。
+- **观看时间与萤火虫休息页**：
+  - 默认每段 **30 分钟**（宽限 `GRACE = 180` 秒）、休息 **10 分钟**，周一至周五每天 **30 分钟**、周末每天 **90 分钟**；正在看的视频不半路打断。
+  - 播放页用黄铜沙漏进度条（轻点可切换精确剩余分钟数）；休息页用呼吸光晕与逐颗点亮的小萤火虫替代焦虑倒计时（全天用完切为晚安草地）。
+  - 随时可点首页右上角 **`歇一歇`** 进入 1 分钟 5 颗萤火虫的放松小憩（不锁定视频）。
+- **防跳到 B 站**：
+  - iPad／电脑桌面版播放器启用 `sandbox`（不给 `allow-popups`），点标题、头像、画面均不会弹出 B 站；手机版播放器加 `sandbox` 会黑屏，因此手机端未加。
+  - 播放页底部 **`给大人看（来源与外链）`** 默认折叠，其中的 B 站外链需**长按 1.5 秒**才会显示。
+  - 视频快结束时自动弹出自绘“看完啦”遮罩盖住推荐，并在 **20 秒**后移除播放器 `iframe`。
+- **大人控制面板**（首页右上角锁图标 **`大人`**，路由 `#grownup`）：
+  - 首次进入设置 4 位密码（存 `island-pin-v1`），离开即重新上锁，采用与孩子画面隔离的系统设置风格。
+  - 支持调整观看时长、今日加 15 分钟／结束休息；手动增删各展厅自定义视频（支持 B 站 URL、BV 号、`?p=` 分 P 和番剧 `ep` 号，b23.tv 短链接需先展开；封面使用 `assets/place-*.webp`，标题使用系统 `speechSynthesis` 原调中文语音兜底）。
+  - **档案备份（可选，默认关闭）**：填写家里电脑的私人 Tailscale HTTPS 地址（存 `island-archive-url-v1`，绝不写死在公开仓库代码里）。开启后按**单向上传**把照片、录音、探索本状态与精简观看记录同步到家里电脑（接口：`POST /api/work`、`POST /api/state`、`GET /api/ping`）；孩子在探索本删掉的作品服务端不会删除；**目前不支持从备份服务器自动拉回恢复**。
+  - **给爸爸的记录**：一键导出或复制匿名使用摘要 JSON（不含密码、照片和录音文件）。
+  - **检查更新**：手动触发 `ServiceWorkerRegistration.update()` 并刷新到新版。
+
+---
+
+## 离线缓存、自动更新与 iPad 使用说明
+
+- **核心壳秒级安装**：`sw.js`（由 `tools/build_sw.py` 生成）在 `install` 阶段**仅阻塞下载 4 个核心壳文件**（`index.html`、`data.js`、`manifest.webmanifest`、`favicon.ico`，共约 330 KB），通常 1 秒内即可激活新版；其余图片和语音按内容指纹（`?h=<sha1>`）在后台 6 并发静默补齐，并在访问时按需缓存（自动迁移旧缓存中未改动的文件；对 Safari 音频 `Range` 请求先缓存完整 `200` 再切片返回 `206`；全部补齐后自动清理旧缓存）。
+- **切回前台自动更新**：注册使用 `updateViaCache: 'none'`；在 `visibilitychange`（60 秒节流）、`pageshow`（bfcache 恢复）与 `online` 时自动检查更新。新版本激活触发 `controllerchange` 后会自动刷新；**若孩子正在看视频、在休息页、开着弹窗录音或在大人面板中**，会延后到返回首页/展厅或关掉弹窗后再静默刷新，绝不打断。
+- **iPadOS 主屏幕图标隔离提醒**：
+  - 在 iPadOS 16.4+ 中，Safari **「添加到主屏幕」**创建的每个桌面图标都是**独立的本地存储沙盒**（彼此及与 Safari 标签页隔离）。
+  - **直接删除桌面图标会清空该图标内的探索本照片、录音、收藏、已看记录与密码**。如需重新添加图标（例如从不含 `manifest.webmanifest` 的老版本升级），请先在旧图标里完成「现在备份」或先保留旧图标不动，再在 Safari 打开正式站重新「添加到主屏幕」。
+
+<details>
+<summary>全部 18 个本地存储键（IndexedDB 1 个 + localStorage 17 个）</summary>
+
+- **IndexedDB**：`island-book-2`（照片与录音以 `ArrayBuffer` 存储，兼容 iPad Safari 刷新后读取）
+- **localStorage**：
+  - 内容与互动：`picks-like-v1`、`island-visited-v1`、`island-helped-v1`、`island-watched-v1`、`island-opened-v1`、`island-fossil-v1`、`island-stamps-v1`、`island-events-v1`
+  - 自定义与偏好：`island-custom-v1`、`island-sfx-v1`、`island-sky-v1`
+  - 计时与锁屏：`island-time-v1`、`island-time-set-v1`、`island-pin-v1`
+  - 备份与设备：`island-archive-url-v1`、`island-device-v1`、`island-sync-v1`
+
+</details>
+
+---
+
+## 目录结构
+
+| 路径 | 作用 |
 |---|---|
-| `index.html` | 整个网页（无构建、无依赖） |
-| `data.js` | 生成的数据：视频、地点、小病人、线下小卡、线索、语音台词（单行 `const DATA = {...};`） |
-| `manifest.webmanifest` / `favicon.ico` | PWA 清单与浏览器/主屏幕图标配置 |
-| `tools/picks.json` | 单集视频清单：BV 号、分类、建议年龄、给大人的推荐理由、家长提示、原作者 |
-| `tools/extras.json` | 分 P 合集的单集（`BV…-p3`）和番剧单集（`ep…`，用 `episodeId` 嵌入），字段直接是网页格式 |
-| `tools/kid.json` | 孩子看到的内容：展厅名称/气质/欢迎语、儿童标题、系列分组（`series`）、站长点播（`requests`）、上新日期（`added`）、今日来客与身份（`patients`/`role`）、播完线索纸条（`clues`）、线下小卡、向导台词（含 `guide0`～`guide9`） |
-| `tools/build_data.py` | 上面三份 + B 站核实信息 → `data.js`；充电专属或付费视频会直接报错 |
-| `tools/make_audio.py` | 把孩子要听的文字并发生成语音到 `audio/`（edge-tts，`zh-CN-XiaoxiaoNeural` 晓晓自然女声，原速原调无变调失真；文字没变的跳过，已删除的自动清理） |
-| `assets/` | 8 件水彩器物（`obj-*.webp`）、罗盘（`obj-compass.webp`）、探索本、漂流瓶、向导、全出血晴空探索岛与展厅底图（`bg-island*.webp`、`bg-wood/cork/water/strata.webp`）、离线子集字体（`kuaile/wenkai/fredoka.woff2`，SIL OFL）、互动小物（`prop-*.webp`）、28 只小客人、各地点兼容横幅、山海经与英文动画逐集封面、主屏幕图标 |
-| `sw.js` | 本机副本清单（`tools/build_sw.py` 生成，别手改）：更新时只阻塞下载 4 个核心壳文件（约 330 KB，秒级激活并自动刷新，不打断正在看的视频与弹窗），其余图片和语音按指纹在后台补齐与按需缓存，并迁移旧版未改动文件；从后台切回桌面快捷方式/Web App 时自动检查更新（`updateViaCache: 'none'`）。本地 `.git/hooks/pre-commit` 会在每次提交前自动重算；换电脑维护要重新装这个钩子 |
-| `update.py` | 视频健康巡检脚本：支持单集 BV、分 P 合集（按 BV 缓存去重）和番剧 `ep`，检测失效与付费/充电专属/试看变更，保留本地 `assets/` 封面 |
-| `.github/workflows/check-videos.yml` | 每周日自动运行只读巡检 `python3 update.py --check --fail-on-issue`，发现失效或付费变更时自动创建/评论 Issue |
-| `docs/` | 界面方向图、Fable 5.2 的意见、各版截图 |
+| `index.html` | 完整单页应用（HTML / CSS / JS 内联，无构建、无依赖） |
+| `data.js` | 生成的数据文件（单行 `const DATA = {...};`，请勿手改） |
+| `sw.js` | 生成的 Service Worker 离线缓存清单（318 个文件，约 8.4 MB，请勿手改） |
+| `manifest.webmanifest` / `favicon.ico` | PWA 清单（`standalone`、天蓝主题 `#48d1e0`）与站点图标 |
+| `tools/picks.json` | 单集视频清单（6 元组：`[bvid, category, minAge, reason, caution, orig]`） |
+| `tools/extras.json` | 分 P 合集单集（`BV…-p3`）与番剧单集（`ep…`），字段为前端直接格式 |
+| `tools/verified-20261115.json` | B 站接口核验元数据缓存（供 `build_data.py` 读取） |
+| `tools/kid.json` | 展厅定义、儿童标题（`kidTitles`）、系列（`series`）、点播（`requests`）、上新排序时间戳（`added`）、28 只小客人（`patients`）、线下小卡（`tries`）、线索（`clues`）、向导台词（`lines`，含 `guide0`～`guide9`） |
+| `tools/build_data.py` | 汇总 `picks.json`、`extras.json`、`kid.json` 与核验 JSON → 生成 `data.js`（付费/充电专属直接报错） |
+| `tools/make_audio.py` | 并发调用 `edge-tts`（`zh-CN-XiaoxiaoNeural`，`+0%` / `+0Hz`）生成 `audio/*.mp3`（跳过未变项，自动清理已删项） |
+| `tools/build_sw.py` | 计算文件 SHA-1 短指纹并生成 `sw.js`（排除 `audio/manifest.json`） |
+| `assets/` | 102 个静态素材：8 件展厅贴纸器物（`obj-*.webp`）、小向导（`guide.webp`）、探索本/漂流瓶/罗盘、岛屿与展厅底图（`bg-*.webp`）、互动小物（`prop-*.webp`，其中 `prop-teacup.webp` 暂未启用）、28 只小客人（`pt-p01`～`p28`）、自定义视频兼容横幅（`place-*.webp`）、系列逐集封面（`cv-*.webp`）、离线子集字体（`kuaile`/`wenkai`/`fredoka.woff2`）、PWA 图标（`icon-180`/`192`/`512.png`） |
+| `audio/` | 212 个预录 MP3（`t-*`、`p-*`、`place-*`、`try-*`、`line-*`）与指纹索引 `manifest.json` |
+| `update.py` | 视频健康巡检脚本（支持单集 BV、分 P 与番剧 `ep`，建议仅用于只读 `--check`） |
+| `.github/workflows/check-videos.yml` | 每周日 02:00 UTC（北京时间 10:00）在 `main` 上运行 `python3 update.py --check --fail-on-issue`，异常时自动创建/评论 Issue |
+| `.agents/environment.json` | 云端开发环境自动初始化脚本（安装 `edge-tts` 与 `.git/hooks/pre-commit` 钩子） |
+| `docs/` | **历史归档**（`2026-11-15` 初期界面方向图、设计评审笔记与 v2 预览截图，非当前线上界面） |
 
-## 加视频 / 加小病人
+---
 
-1. 在 B 站核实视频免费可看（不是充电专属；番剧单集查 `pgc/player/web/playurl`，`is_preview=1` 的是大会员集，网页里只能试看 6 分钟，不放）。
-2. 单集视频改 `tools/picks.json`；分 P 合集或番剧单集改 `tools/extras.json`。`tools/kid.json` 的 `kidTitles` 加儿童标题；需要分组的加到 `series`，回答孩子提问的加到 `requests`；想做小病人就在 `patients` 加一条并配 `assets/pt-pXX.webp`。
-3. 改完任何网页文件都要让 `sw.js` 跟着更新（提交钩子自动做；没有钩子就手动 `python3 tools/build_sw.py`），否则已经存过的设备会一直看旧版。
-4. `python3 tools/build_data.py tools/verified-20261115.json` → `python3 tools/make_audio.py` → 本地打开检查 → 提交推送 `main`，确认后 `git push origin main:live` 上线。
+## 维护：加视频 / 加小客人 / 发布
 
-`python3 update.py --check` 可以检查有没有视频失效或转为付费（海外节点运行时奥运等版权视频可能因地区限制返回 `-404`，请以国内网络复核为准）。
+1. **核实片源**：确认 B 站免费可看，非充电专属、非付费、非互动视频；番剧单集检查 `pgc/player/web/playurl` 且 `is_preview != 1`，并目视确认封面适合低龄儿童。
+2. **更新清单**（**不要**用 `update.py add` 直接改 `data.js`，否则下次跑 `build_data.py` 会覆盖）：
+   - 单集视频写入 `tools/verified-20261115.json` 并在 `tools/picks.json` **开头插入** 6 元组。
+   - 分 P 合集或番剧单集写入 `tools/extras.json`。
+   - 在 `tools/kid.json` 中补充 `kidTitles`；如需置顶并显示「上新」角标，在 `added` 中写入 ISO 时间戳（如 `"2026-12-19T13:30"`）；按需补充 `series`、`requests`、`clues`；新增小客人则在 `patients` 加条目并放入 `assets/pt-pXX.webp`。
+3. **生成数据与语音**（需 Python 3 与 `pip install edge-tts`）：
+   ```bash
+   python3 tools/build_data.py tools/verified-20261115.json
+   python3 tools/make_audio.py
+   ```
+4. **如新增标题包含新汉字，重新子集化离线字体**（需 `pip install fonttools brotli` 及站酷快乐体 / 霞鹜文楷 Lite 源 TTF，否则新字会回退系统字体）：
+   ```bash
+   pyftsubset <source.ttf> --text-file=chars.txt --flavor=woff2 --output-file=assets/kuaile.woff2 --layout-features='*' --no-hinting --desubroutinize
+   pyftsubset <wenkai.ttf> --text-file=chars.txt --flavor=woff2 --output-file=assets/wenkai.woff2 --layout-features='*' --no-hinting --desubroutinize
+   ```
+5. **更新 Service Worker**：
+   ```bash
+   python3 tools/build_sw.py
+   ```
+   （如已安装 `.git/hooks/pre-commit`，提交 `index.html`、`data.js`、`assets`、`audio`、`manifest.webmanifest`、`favicon.ico` 时会自动重算；**若仅修改了 `tools/build_sw.py` 本身，请手动运行一次**。）
+6. **本地预览、巡检与发布**：
+   ```bash
+   python3 -m http.server 8000
+   python3 update.py --check          # 可选只读巡检（海外节点奥运等版权视频可能误报 -404，请以国内网络复核）
+   git push origin main               # 推开发分支（不上线）
+   git push origin main:live          # 确认无误后发布到 GitHub Pages 正式站
+   ```
 
-视频清单的维护方式来自开源项目 [BiliPicks](https://github.com/limin112/bilipicks)（MIT，MinLiBuilds）。本站不是 B 站官方产品，视频版权归各 UP 主所有。
+<details>
+<summary>新电脑手动安装 pre-commit 钩子</summary>
+
+```bash
+cat <<'EOF' > .git/hooks/pre-commit
+#!/bin/sh
+set -eu
+if [ -n "$(git diff --cached --name-only -- index.html data.js assets audio manifest.webmanifest favicon.ico)" ]; then
+  python3 tools/build_sw.py
+  git add sw.js
+fi
+EOF
+chmod +x .git/hooks/pre-commit
+```
+
+</details>
+
+---
+
+## 鸣谢与许可
+
+- 代码基于 MIT 许可（详见 [LICENSE](LICENSE)）；视频清单维护方式源自开源项目 [BiliPicks](https://github.com/limin112/bilipicks)（MIT，MinLiBuilds）。
+- 离线字体采用 SIL OFL 1.1 开源字体：站酷快乐体、霞鹜文楷 Lite、Fredoka。
+- 本站不是 B 站官方产品，所有视频与封面版权归各 UP 主及原版权方所有。

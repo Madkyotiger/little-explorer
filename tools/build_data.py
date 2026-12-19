@@ -1,3 +1,9 @@
+"""汇总 tools/picks.json、tools/extras.json、tools/kid.json 与 B 站核验 JSON，生成单行 data.js。
+
+用法：python3 tools/build_data.py tools/verified-20261115.json
+说明：遇到付费（pay）或充电专属（upower）视频会直接报错中断；会自动合并 kidTitles、
+      series、requests、added（上新排序时间戳）、patients、tries、lines 与 clues。
+"""
 import json,sys
 from pathlib import Path
 here=Path(__file__).resolve().parent
